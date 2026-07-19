@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">MỘT KHOẢNG CHIỀU YÊN</title>
+  <desc id="desc">Minh họa tạm theo phong vị Đà Lạt. Hãy thay bằng ảnh thật của chuyến đi.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5F7475"/><stop offset=".58" stop-color="#D9C8A8"/><stop offset="1" stop-color="#F4EFE6"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#294249"/><stop offset="1" stop-color="#0C1B21"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8EA5A4"/><stop offset="1" stop-color="#294249"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#F4EFE6"/><stop offset=".45" stop-color="#D7A951" stop-opacity=".85"/><stop offset="1" stop-color="#D7A951" stop-opacity="0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="14.399999999999999"/></filter>
+    <filter id="grain"><feTurbulence baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="924" cy="160" r="128" fill="url(#sun)" opacity=".85"/>
+  <path d="M0 455.99999999999994L240 272L456 440.00000000000006L696 224.00000000000003L936 440.00000000000006L1200 296V800H0Z" fill="#5F7475" opacity=".48"/>
+  <path d="M0 560Q216 440.00000000000006 432 560T864 536T1200 512V800H0Z" fill="url(#hill)"/>
+  <path d="M0 488Q240 455.99999999999994 480 496T960 480T1200 488" fill="none" stroke="#F4EFE6" stroke-opacity=".28" stroke-width="22.400000000000002" filter="url(#blur)"/>
+  
+        <g transform="translate(600 576)">
+          <rect x="-44" y="-240" width="88" height="240" fill="#8C6849"/>
+          <path d="M-104 0H104L56.00000000000001 -48H-56.00000000000001Z" fill="#F4EFE6"/><path d="M-92 -64H92L49.60000000000001 -112.00000000000001H-49.60000000000001Z" fill="#D7A951"/><path d="M-80 -128H80L43.2 -176H-43.2Z" fill="#F4EFE6"/><path d="M-68 -192H68L36.800000000000004 -240H-36.800000000000004Z" fill="#D7A951"/>
+          <circle cy="-280" r="14.399999999999999" fill="#D7A951"/>
+        </g>
+        
+    <g transform="translate(216 576) scale(0.8)">
+      <rect x="-4.8" y="0" width="9.6" height="88" rx="4" fill="#8C6849"/>
+      <path d="M0 -176 L-56.00000000000001 -64 H-28.000000000000004 L-72 12 H72 L28.000000000000004 -64 H56.00000000000001 Z" fill="#132A2F"/>
+    </g>
+    <g transform="translate(984 576) scale(0.85)">
+      <rect x="-4.8" y="0" width="9.6" height="88" rx="4" fill="#8C6849"/>
+      <path d="M0 -176 L-56.00000000000001 -64 H-28.000000000000004 L-72 12 H72 L28.000000000000004 -64 H56.00000000000001 Z" fill="#132A2F"/>
+    </g>
+  <rect width="1200" height="800" filter="url(#grain)" opacity=".035"/>
+  <g transform="translate(78 664)">
+    <rect x="0" y="-36" width="352" height="60" rx="30" fill="#F4EFE6" fill-opacity=".9"/>
+    <circle cx="32" cy="-5.6000000000000005" r="9.6" fill="#D7A951"/>
+    <text x="53.6" y="1.6" fill="#132A2F" font-family="Arial, sans-serif" font-size="16.8" font-weight="700" letter-spacing="1.6">DAY 02 · KIẾN TRÚC</text>
+    <text x="0" y="73.6" fill="#F8F8F5" font-family="Georgia, serif" font-size="44" font-weight="700">MỘT KHOẢNG CHIỀU YÊN</text>
+  </g>
+</svg>

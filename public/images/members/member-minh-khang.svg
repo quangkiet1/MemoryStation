@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+  <title id="title">Minh Khang</title>
+  <desc id="desc">Chân dung minh họa tạm. Hãy thay bằng ảnh thật của thành viên.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8C6849"/><stop offset="1" stop-color="#132A2F"/></linearGradient>
+    <filter id="grain"><feTurbulence baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="615" cy="170" r="125" fill="#D7A951" opacity=".32"/>
+  <path d="M0 610Q170 520 330 610T680 590T800 610V800H0Z" fill="#132A2F" opacity=".45"/>
+  <g transform="translate(400 135)">
+    <circle cx="0" cy="160" r="122" fill="#E4B98A"/>
+    <path d="M-126 153Q-122 15 0 18Q126 20 128 159Q88 85 5 89Q-76 84-126 153Z" fill="#0C1B21"/>
+    <path d="M-185 515Q-172 314 0 305Q172 314 185 515Z" fill="#5F7475"/>
+    <path d="M-84 317Q0 380 84 317" fill="none" stroke="#F4EFE6" stroke-opacity=".5" stroke-width="14"/>
+    <circle cx="-45" cy="160" r="8" fill="#0C1B21"/><circle cx="45" cy="160" r="8" fill="#0C1B21"/>
+    <path d="M-35 218Q0 244 35 218" fill="none" stroke="#8C6849" stroke-width="9" stroke-linecap="round"/>
+    <g transform="translate(500 455) rotate(-7)"><path d="M-70-55l45-18 50 18 45-18V65L25 83l-50-18-45 18Z" fill="#F4EFE6"/><path d="M-25-73V65M25-55V83" stroke="#8C6849" stroke-width="7"/><path d="M-52 15q35-45 72-8t32-25" fill="none" stroke="#D7A951" stroke-width="9" stroke-linecap="round"/></g>
+  </g>
+  <rect width="800" height="800" filter="url(#grain)" opacity=".035"/>
+  <g transform="translate(62 690)">
+    <rect width="130" height="52" rx="26" fill="#F4EFE6" fill-opacity=".92"/>
+    <text x="65" y="35" text-anchor="middle" fill="#132A2F" font-family="Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="2">MK</text>
+    <text x="155" y="36" fill="#F8F8F5" font-family="Georgia, serif" font-size="31" font-weight="700">Minh Khang</text>
+  </g>
+</svg>

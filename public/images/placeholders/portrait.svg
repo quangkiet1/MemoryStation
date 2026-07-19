@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Ảnh dọc đang được chọn</title>
+  <desc id="desc">Minh họa tạm theo phong vị Đà Lạt. Hãy thay bằng ảnh thật của chuyến đi.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#5f7475"/>
+      <stop offset=".58" stop-color="#d9c8a8"/>
+      <stop offset="1" stop-color="#f4efe6"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#294249"/>
+      <stop offset="1" stop-color="#0c1b21"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#f4efe6"/>
+      <stop offset=".45" stop-color="#d7a951" stop-opacity=".86"/>
+      <stop offset="1" stop-color="#d7a951" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="900" height="1200" fill="url(#sky)"/>
+  <circle cx="690" cy="210" r="145" fill="url(#sun)" opacity=".86"/>
+  <path d="M0 690 190 455 365 650 560 370 735 625 900 500v700H0Z" fill="#5f7475" opacity=".5"/>
+  <path d="M0 820q170-130 340 0t340-25q110-70 220-20v425H0Z" fill="url(#hill)"/>
+  <g fill="#132a2f">
+    <path d="m125 885 70-150 70 150h-34l48 92H111l48-92Z"/>
+    <path d="m650 875 60-130 60 130h-29l41 79H638l41-79Z"/>
+  </g>
+  <g transform="translate(70 1060)">
+    <rect y="-40" width="350" height="64" rx="32" fill="#f4efe6" fill-opacity=".92"/>
+    <circle cx="34" cy="-8" r="10" fill="#d7a951"/>
+    <text x="58" y="0" fill="#132a2f" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">PLACEHOLDER · 3:4</text>
+    <text y="82" fill="#f8f8f5" font-family="Cambria, Times New Roman, serif" font-size="38" font-weight="700">ẢNH ĐANG ĐƯỢC CHỌN</text>
+  </g>
+  <rect width="900" height="1200" filter="url(#grain)" opacity=".035"/>
+</svg>
