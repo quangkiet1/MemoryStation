@@ -3,7 +3,7 @@
 Website nhật ký hành trình một trang, lưu lại câu chuyện, lịch trình, địa điểm, ảnh và video của chuyến đi Đà Lạt 4 ngày. Nội dung hiển thị bằng tiếng Việt, ưu tiên mobile, không có backend, tài khoản hay chức năng thương mại.
 
 > [!IMPORTANT]
-> Dự án hiện dùng SVG minh họa tự tạo để giữ bố cục. Ảnh và video thật của chuyến đi **chưa được cung cấp**; xem mục 7, 8 và 14 trước khi xuất bản chính thức.
+> Kho ảnh thật đã được tích hợp vào album qua pipeline trong `docs/PHOTO_MANAGEMENT.md`. Các ảnh/SVG cố định mà bạn đã chọn cho những section khác vẫn được giữ nguyên; video thật hiện chưa được cung cấp.
 
 ## 1. Giới thiệu dự án
 
@@ -136,25 +136,15 @@ Sau đó cập nhật `totalPeople` và thống kê số người. Khi chưa có
 
 ## 11. Cách thêm một ảnh vào album
 
-Thêm ảnh vào mảng của ngày tương ứng, ví dụ `day01Gallery`. Mảng `gallery` tổng được ghép từ bốn mảng ngày nên ảnh sẽ tự xuất hiện trong album và album nhỏ của ngày đó.
+Không thêm ảnh mới trực tiếp vào các mảng ngày trong `src/data/trip.ts`. Chép ảnh gốc vào `assets/dalat-trip-originals/`, giữ nguyên tên/đường dẫn sau khi đã dùng trong override, rồi chạy:
 
-```ts
-{
-  id: "day-01-ten-anh",
-  src: "/images/days/day-01/day-01-ten-anh.webp",
-  alt: "Mô tả rõ điều nhìn thấy trong ảnh",
-  caption: "Chú thích ngắn.",
-  location: "Địa điểm",
-  date: "12.12.2025",
-  time: "15:24",
-  categories: ["day-01", "group"],
-  width: 1200,
-  height: 900,
-  objectPosition: "center",
-}
+```bash
+npm run photos:sync
 ```
 
-Dùng các category hiện có: `day-01` đến `day-04`, `group`, `food`, `candid`. Nếu tạo category mới, cập nhật cả `GalleryCategoryId` trong `src/types/trip.ts` và `galleryCategories` trong `src/data/trip.ts`.
+Script tự đọc metadata, sửa orientation, tạo WebP tối ưu/thumbnail và sinh `src/data/generated/trip-images.ts`. Muốn sửa caption, alt, địa điểm, chương, category hoặc thứ tự thì thêm dữ liệu vào `src/data/trip-photo-overrides.ts`; không sửa file generated. Hướng dẫn đầy đủ nằm tại `docs/PHOTO_MANAGEMENT.md`.
+
+Dùng các category hiện có: `departure`, `joyful-day`, `evening`, `return`, `group`, `food`, `candid`, `unassigned`. Nếu tạo category mới, cập nhật cả `GalleryCategoryId` trong `src/types/trip.ts` và `galleryCategories` trong `src/data/trip.ts`.
 
 ## 12. Cách đổi bảng màu
 
@@ -173,24 +163,17 @@ Sau khi đổi, chạy build và kiểm tra metadata trên URL production; `NEXT
 
 ## 14. Danh sách ảnh và media cần chuẩn bị
 
-Hiện giao diện dùng **22 SVG nội dung chuyến đi**, **3 SVG dự phòng** và chưa có MP4 thật. Mười một thẻ thành viên đang dùng chung avatar dự phòng; 5 SVG avatar minh họa cũ vẫn được giữ trong thư mục nhưng không còn được tham chiếu. Bảng chi tiết nằm tại `public/images/README.md`.
+Album thật đã được tích hợp qua pipeline tại `assets/dalat-trip-originals/`; tổng số hiển thị được lấy từ manifest và hiện là **924 ảnh hợp lệ**. Album ban đầu chỉ gửi 24 thumbnail xuống trình duyệt và tải thêm theo từng trang. Các ảnh cố định ở Hero, phần kể chuyện, video, màn hình kết và avatar thành viên vẫn được giữ nguyên, không bị pipeline tự thay thế.
 
-| Nhóm | Placeholder hiện tại | Số lượng | Tỷ lệ đề xuất |
-| --- | --- | ---: | --- |
-| Hero | `hero/hero-dalat.svg` | 1 | 16:9 |
-| Giới thiệu | `intro/intro-01.svg` | 1 | 4:3 |
-| Giới thiệu | `intro/intro-02.svg` | 1 | 3:4 |
-| Giới thiệu | `intro/intro-03.svg` | 1 | 3:2 |
-| Ảnh bìa ngày | `days/day-01/day-01-cover.svg` đến `days/day-04/day-04-cover.svg` | 4 | 4:3 |
-| Ảnh ngang mỗi ngày | `days/day-01/day-01-01.svg` đến `days/day-04/day-04-01.svg` | 4 | 4:3 |
-| Ảnh dọc mỗi ngày | `days/day-01/day-01-02.svg` đến `days/day-04/day-04-02.svg` | 4 | 3:4 |
-| Ảnh rộng mỗi ngày | `days/day-01/day-01-03.svg` đến `days/day-04/day-04-03.svg` | 4 | 3:2 |
-| Thành viên | `placeholders/avatar.svg` dùng tạm cho `Thành viên 01` đến `Thành viên 11` | 11 thẻ | 1:1 |
-| Poster video | `video/video-poster.svg` | 1 | 16:9 |
-| Màn hình kết | `closing/closing-group.svg` | 1 | 16:9 |
-| Ảnh dự phòng, không bắt buộc thay | `placeholders/landscape.svg`, `placeholders/portrait.svg`, `placeholders/avatar.svg` | 3 | ngang / dọc / 1:1 |
-| Video thật | `public/videos/dalat-memory.mp4` — chưa có | 1 | 16:9 |
-| Phụ đề video | `public/videos/dalat-memory.vi.vtt` — chưa có | 1 | WebVTT |
+| Nhóm | Trạng thái hiện tại | Ghi chú |
+| --- | --- | --- |
+| Album chuyến đi | 924 ảnh WebP tối ưu + 924 thumbnail | Quản lý bằng `npm run photos:sync` |
+| Hero và cover chương | Ảnh hiện có trong `src/data/trip.ts` | Pipeline chỉ báo cáo, không tự thay |
+| Thành viên | 11 thẻ dùng `placeholders/avatar.svg` khi chưa có ảnh thật | Thay từng avatar khi có dữ liệu thật |
+| Poster video | `video/video-poster.svg` | Giữ cho tới khi có media thật |
+| Màn hình kết | `closing/closing-group.svg` | Ảnh cố định ngoài album |
+| Video thật | `public/videos/dalat-memory.mp4` — chưa có | 16:9 |
+| Phụ đề video | `public/videos/dalat-memory.vi.vtt` — chưa có | WebVTT |
 
 ## 15. Xử lý khi ảnh sai tỷ lệ hoặc cắt sai chủ thể
 

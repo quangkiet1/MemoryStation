@@ -161,6 +161,16 @@ export type GalleryCategory = {
   label: string;
 };
 
+export type GalleryCategoryCounts = Partial<
+  Record<GalleryCategoryId, number>
+>;
+
+export type TripGalleryPage = {
+  images: TripImage[];
+  total: number;
+  hasMore: boolean;
+};
+
 export type NavigationItem = {
   id: string;
   label: string;

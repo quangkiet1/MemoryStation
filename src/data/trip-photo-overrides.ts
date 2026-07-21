@@ -26,4 +26,15 @@ export type TripPhotoOverride = {
  * File này không bao giờ bị scripts/sync-trip-photos.mjs ghi đè. Xem ID ảnh
  * trong src/data/generated/trip-images.ts rồi thêm override vào mảng bên dưới.
  */
-export const tripPhotoOverrides: TripPhotoOverride[] = [];
+export const tripPhotoOverrides: TripPhotoOverride[] = [
+  // Hai ảnh đã có nội dung thật trong album cũ. Ghi rõ chương tại đây để lần
+  // đồng bộ sau không phụ thuộc vào logic tương thích legacy trong trip.ts.
+  {
+    imageId: "trip-0afe389efece364f2a6b05c0",
+    chapter: "brightest-day",
+  },
+  {
+    imageId: "trip-3631bdcf155062a0e23c230f",
+    chapter: "brightest-day",
+  },
+];

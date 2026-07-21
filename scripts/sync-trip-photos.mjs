@@ -858,8 +858,7 @@ async function recoverTemporaryDerivatives(root, maxEdge) {
 }
 
 function buildManifestSource(entries, summary) {
-  return `/* eslint-disable */
-// File này được tạo tự động bởi scripts/sync-trip-photos.mjs.
+  return `// File này được tạo tự động bởi scripts/sync-trip-photos.mjs.
 // Không chỉnh sửa thủ công. Hãy dùng src/data/trip-photo-overrides.ts.
 
 export type GeneratedTripImageOrientation = "landscape" | "portrait" | "square";
@@ -906,9 +905,9 @@ export type GeneratedTripImage = {
   processorVersion: number;
 };
 
-export const generatedTripImages = ${MANIFEST_START}
+export const generatedTripImages: GeneratedTripImage[] = ${MANIFEST_START}
 ${JSON.stringify(entries, null, 2)}
-${MANIFEST_END} satisfies GeneratedTripImage[];
+${MANIFEST_END};
 
 export const generatedTripImageSummary = ${JSON.stringify(summary, null, 2)} as const;
 `;
@@ -1088,18 +1087,50 @@ async function writeIfChanged(path, content) {
 
   await mkdir(dirname(path), { recursive: true });
   const temporaryPath = `${path}.tmp-${process.pid}`;
+  const backupPath = `${path}.backup-${process.pid}`;
+  let backupCreated = false;
+  let replacementInstalled = false;
+  await removeFile(temporaryPath).catch(() => undefined);
   await writeFile(temporaryPath, content, "utf8");
+
   try {
-    await rename(temporaryPath, path);
-  } catch (error) {
-    if (["EEXIST", "EPERM", "EBUSY"].includes(error?.code)) {
-      await rm(path, { force: true });
+    try {
       await rename(temporaryPath, path);
-    } else {
-      throw error;
+    } catch (error) {
+      if (!["EEXIST", "EPERM", "EBUSY", "EACCES"].includes(error?.code)) {
+        throw error;
+      }
+
+      // Windows không luôn cho phép rename đè lên file đích. Di chuyển bản cũ
+      // sang backup trước, và khôi phục nếu bước cài bản mới vẫn thất bại.
+      await removeFile(backupPath).catch(() => undefined);
+      await retryFileOperation(() => rename(path, backupPath));
+      backupCreated = true;
+      try {
+        await retryFileOperation(() => rename(temporaryPath, path));
+        replacementInstalled = true;
+      } catch (replacementError) {
+        try {
+          await retryFileOperation(() => rename(backupPath, path));
+          backupCreated = false;
+        } catch (restoreError) {
+          throw new AggregateError(
+            [replacementError, restoreError],
+            `Không thể cập nhật hoặc khôi phục ${path}; bản cũ còn tại ${backupPath}`,
+          );
+        }
+        throw replacementError;
+      }
+      await removeFile(backupPath).catch(() => undefined);
+      backupCreated = await fileExists(backupPath);
+    }
+    return true;
+  } finally {
+    await removeFile(temporaryPath).catch(() => undefined);
+    if (backupCreated && replacementInstalled) {
+      await removeFile(backupPath).catch(() => undefined);
     }
   }
-  return true;
 }
 
 function manifestEntry(record) {

@@ -1,8 +1,8 @@
-# Thay ảnh thật cho nhật ký Đà Lạt
+# Quản lý ảnh cố định của nhật ký Đà Lạt
 
-Các tệp SVG trong thư mục này là minh họa gốc được tạo riêng cho dự án. Chúng chỉ giữ bố cục và đúng tỷ lệ để website luôn chạy ổn định khi chưa có ảnh chuyến đi; **không sử dụng bất kỳ ảnh mẫu tham khảo nào**.
+Album 924 ảnh thật được quản lý riêng bằng pipeline mô tả trong `docs/PHOTO_MANAGEMENT.md`. Tài liệu này chỉ dành cho các ảnh cố định ngoài album như Hero, cover chương, avatar, poster video, màn hình kết và các SVG dự phòng được giữ lại; **không sử dụng bất kỳ ảnh mẫu tham khảo nào**.
 
-## Cách thay ảnh
+## Cách thay ảnh cố định ngoài album
 
 1. Chép ảnh thật vào đúng thư mục bên dưới, ưu tiên WebP hoặc AVIF.
 2. Mở `src/data/trip.ts` và đổi trường `src` của ảnh tương ứng sang tên tệp mới.
@@ -21,7 +21,9 @@ Ví dụ:
 }
 ```
 
-## Danh sách ảnh cần chuẩn bị
+## Danh mục placeholder lịch sử được giữ lại
+
+Bảng dưới là danh mục bố cục/placeholder ban đầu để tham khảo khi thay các ảnh cố định. Không dùng bảng này để thêm ảnh vào album và không có nghĩa mọi SVG đều còn được hiển thị.
 
 | Nội dung | SVG hiện tại | Tên ảnh thật đề xuất | Tỷ lệ / kích thước tối thiểu |
 | --- | --- | --- | --- |

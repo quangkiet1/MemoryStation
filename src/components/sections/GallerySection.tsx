@@ -1,18 +1,22 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type {
   GalleryCategory,
+  GalleryCategoryCounts,
   GalleryCategoryId,
   SectionIntro,
+  TripGalleryPage,
   TripImage,
 } from "@/types/trip";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { SafeImage } from "@/components/ui/SafeImage";
 
 type GallerySectionProps = {
-  images: TripImage[];
+  initialImages: TripImage[];
+  totalImages: number;
+  categoryCounts: GalleryCategoryCounts;
   categories?: GalleryCategory[];
   intro?: SectionIntro;
 };
@@ -39,7 +43,9 @@ const DEFAULT_CATEGORIES: GalleryCategory[] = [
 ];
 
 export function GallerySection({
-  images,
+  initialImages,
+  totalImages,
+  categoryCounts,
   categories,
   intro = DEFAULT_INTRO,
 }: GallerySectionProps) {
@@ -48,7 +54,14 @@ export function GallerySection({
   const [activeCategory, setActiveCategory] =
     useState<GalleryCategoryId>("all");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [loadedImages, setLoadedImages] = useState(initialImages);
+  const [activeTotal, setActiveTotal] = useState(totalImages);
+  const [serverHasMore, setServerHasMore] = useState(
+    initialImages.length < totalImages,
+  );
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const requestControllerRef = useRef<AbortController | null>(null);
 
   const selectedCategory = availableCategories.some(
     (category) => category.id === activeCategory,
@@ -56,39 +69,94 @@ export function GallerySection({
     ? activeCategory
     : (availableCategories[0]?.id ?? "all");
 
-  const filteredImages = useMemo(() => {
-    if (selectedCategory === "all") {
-      return images;
-    }
-
-    return images.filter((image) =>
-      image.categories.includes(selectedCategory),
-    );
-  }, [images, selectedCategory]);
-
-  const visibleImages = useMemo(
-    () => filteredImages.slice(0, visibleCount),
-    [filteredImages, visibleCount],
-  );
-
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<GalleryCategoryId, number>([
-      ["all", images.length],
-    ]);
-    for (const image of images) {
-      for (const categoryId of new Set(image.categories)) {
-        counts.set(categoryId, (counts.get(categoryId) ?? 0) + 1);
-      }
-    }
-    return counts;
-  }, [images]);
+  const currentTotal = activeTotal;
+  const hasMore = serverHasMore && loadedImages.length < currentTotal;
 
   const closeLightbox = useCallback(() => setSelectedIndex(null), []);
 
+  const fetchGalleryPage = useCallback(
+    async (
+      categoryId: GalleryCategoryId,
+      offset: number,
+      replace: boolean,
+    ) => {
+      requestControllerRef.current?.abort();
+      const controller = new AbortController();
+      requestControllerRef.current = controller;
+      setIsLoading(true);
+      setLoadError(null);
+
+      try {
+        const searchParams = new URLSearchParams({
+          category: categoryId,
+          offset: String(offset),
+          limit: String(PAGE_SIZE),
+        });
+        const response = await fetch(`/api/trip-gallery?${searchParams}`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Gallery request failed with ${response.status}`);
+        }
+
+        const page = (await response.json()) as TripGalleryPage;
+        setLoadedImages((currentImages) =>
+          replace ? page.images : [...currentImages, ...page.images],
+        );
+        setActiveTotal(page.total);
+        setServerHasMore(page.hasMore);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        setLoadError("Không thể tải thêm ảnh lúc này. Vui lòng thử lại.");
+      } finally {
+        if (requestControllerRef.current === controller) {
+          requestControllerRef.current = null;
+          setIsLoading(false);
+        }
+      }
+    },
+    [],
+  );
+
+  useEffect(
+    () => () => {
+      requestControllerRef.current?.abort();
+    },
+    [],
+  );
+
   const selectCategory = (categoryId: GalleryCategoryId) => {
+    if (categoryId === selectedCategory) {
+      return;
+    }
+
+    requestControllerRef.current?.abort();
     setActiveCategory(categoryId);
     setSelectedIndex(null);
-    setVisibleCount(PAGE_SIZE);
+    setLoadError(null);
+
+    if (categoryId === "all") {
+      setLoadedImages(initialImages);
+      setActiveTotal(totalImages);
+      setServerHasMore(initialImages.length < totalImages);
+      setIsLoading(false);
+      return;
+    }
+
+    setLoadedImages([]);
+    setActiveTotal(categoryCounts[categoryId] ?? 0);
+    setServerHasMore((categoryCounts[categoryId] ?? 0) > 0);
+    void fetchGalleryPage(categoryId, 0, true);
+  };
+
+  const loadMore = () => {
+    if (isLoading || !hasMore) {
+      return;
+    }
+    void fetchGalleryPage(selectedCategory, loadedImages.length, false);
   };
 
   return (
@@ -129,7 +197,7 @@ export function GallerySection({
                   className="gallery-section__filter-count"
                   aria-hidden="true"
                 >
-                  {categoryCounts.get(category.id) ?? 0}
+                  {categoryCounts[category.id] ?? 0}
                 </span>
               </button>
             );
@@ -137,13 +205,15 @@ export function GallerySection({
         </div>
 
         <p className="gallery-section__count" aria-live="polite">
-          Đang hiển thị {visibleImages.length} / {filteredImages.length} ảnh
+          {isLoading && loadedImages.length === 0
+            ? "Đang tải ảnh…"
+            : `Đang hiển thị ${loadedImages.length} / ${currentTotal} ảnh`}
         </p>
 
-        {filteredImages.length > 0 ? (
+        {loadedImages.length > 0 ? (
           <>
             <div className="gallery-section__grid">
-              {visibleImages.map((image, index) => {
+              {loadedImages.map((image, index) => {
                 const captionId = `gallery-caption-${image.id}`;
 
                 return (
@@ -193,35 +263,59 @@ export function GallerySection({
               })}
             </div>
 
-            {visibleImages.length < filteredImages.length ? (
-              <div className="gallery-section__load-more">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setVisibleCount((count) =>
-                      Math.min(count + PAGE_SIZE, filteredImages.length),
-                    )
-                  }
-                >
-                  Xem thêm ảnh
-                  <span aria-hidden="true">↓</span>
-                </button>
-              </div>
+            {loadError ? (
+              <p className="gallery-section__error" role="alert">
+                {loadError}
+              </p>
             ) : null}
+
+            <div className="gallery-section__load-more">
+              <button
+                type="button"
+                aria-busy={isLoading}
+                aria-disabled={isLoading || !hasMore}
+                onClick={loadMore}
+              >
+                {isLoading
+                  ? "Đang tải…"
+                  : hasMore
+                    ? loadError
+                      ? "Thử tải lại"
+                      : "Xem thêm ảnh"
+                    : "Đã xem hết ảnh"}
+                <span aria-hidden="true">{hasMore ? "↓" : "✓"}</span>
+              </button>
+            </div>
           </>
-        ) : (
+        ) : isLoading ? (
+          <div className="gallery-section__loading" role="status">
+            <p>Đang mở album…</p>
+          </div>
+        ) : currentTotal === 0 ? (
           <div className="gallery-section__empty" role="status">
             <p>Chưa có ảnh trong danh mục này.</p>
             <button type="button" onClick={() => selectCategory("all")}>
               Xem tất cả ảnh
             </button>
           </div>
+        ) : (
+          <div className="gallery-section__empty" role="alert">
+            <p>{loadError ?? "Không thể tải ảnh lúc này."}</p>
+            <button
+              type="button"
+              onClick={() =>
+                void fetchGalleryPage(selectedCategory, 0, true)
+              }
+            >
+              Thử lại
+            </button>
+          </div>
         )}
       </div>
 
-      {selectedIndex !== null && filteredImages[selectedIndex] ? (
+      {selectedIndex !== null && loadedImages[selectedIndex] ? (
         <Lightbox
-          images={filteredImages}
+          images={loadedImages}
           initialIndex={selectedIndex}
           onClose={closeLightbox}
         />

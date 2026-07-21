@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import Footer from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import ClosingSection from "@/components/sections/ClosingSection";
@@ -14,9 +16,50 @@ import StatisticsSection from "@/components/sections/StatisticsSection";
 import VideoSection from "@/components/sections/VideoSection";
 import { Reveal } from "@/components/ui/Reveal";
 import { tripData } from "@/data/trip";
+import type { GalleryCategoryCounts } from "@/types/trip";
+
+const GALLERY_PAGE_SIZE = 24;
+
+function getGalleryCategoryCounts(): GalleryCategoryCounts {
+  const counts: GalleryCategoryCounts = {
+    all: tripData.gallery.length,
+  };
+
+  for (const image of tripData.gallery) {
+    for (const categoryId of new Set(image.categories)) {
+      counts[categoryId] = (counts[categoryId] ?? 0) + 1;
+    }
+  }
+
+  return counts;
+}
+
+function getGalleryRevision() {
+  const hash = createHash("sha256");
+
+  for (const image of tripData.gallery) {
+    hash.update(
+      JSON.stringify([
+        image.id,
+        image.src,
+        image.thumbnailSrc,
+        image.alt,
+        image.caption,
+        image.location,
+        image.categories,
+        image.objectPosition,
+      ]),
+    );
+  }
+
+  return hash.digest("hex").slice(0, 16);
+}
 
 export default function Home() {
   const [departureChapter, ...remainingChapters] = tripData.chapters;
+  const initialGalleryImages = tripData.gallery.slice(0, GALLERY_PAGE_SIZE);
+  const galleryCategoryCounts = getGalleryCategoryCounts();
+  const galleryRevision = getGalleryRevision();
 
   return (
     <>
@@ -53,9 +96,12 @@ export default function Home() {
         </Reveal>
 
         <GallerySection
+          key={galleryRevision}
           categories={tripData.galleryCategories}
-          images={tripData.gallery}
+          categoryCounts={galleryCategoryCounts}
+          initialImages={initialGalleryImages}
           intro={tripData.gallerySection}
+          totalImages={tripData.totalPhotos}
         />
 
         <Reveal>

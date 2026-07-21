@@ -27,6 +27,7 @@
 
 # local trip photo originals (read-only source, too large for Git)
 /assets/dalat-trip-originals/
+/public/images/dalat-trip/**/*.tmp-*
 
 # debug
 npm-debug.log*

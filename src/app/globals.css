@@ -872,6 +872,37 @@ video {
   color: var(--fog-50);
 }
 
+.gallery-section__load-more button[aria-disabled="true"] {
+  background: rgb(19 42 47 / 7%);
+  border-color: rgb(19 42 47 / 14%);
+  color: rgb(19 42 47 / 55%);
+  cursor: default;
+}
+
+.gallery-section__loading,
+.gallery-section__error {
+  color: var(--mist-600);
+  text-align: center;
+}
+
+.gallery-section__loading {
+  border: 1px dashed rgb(95 116 117 / 42%);
+  border-radius: var(--radius-md);
+  margin-top: 2rem;
+  min-height: 10rem;
+  padding: 4rem 1.25rem;
+}
+
+.gallery-section__loading p,
+.gallery-section__error {
+  margin: 0;
+}
+
+.gallery-section__error {
+  font-size: 0.82rem;
+  margin-top: 1.25rem;
+}
+
 /* Lightbox */
 .lightbox {
   color: var(--fog-50);
@@ -1034,16 +1065,9 @@ video {
   }
 
   .gallery-section__filters {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     margin-top: 2.25rem;
-    overflow-x: auto;
     padding: 0 1.125rem 0.75rem;
-    scroll-padding-inline: 1.125rem;
-    scrollbar-width: thin;
-  }
-
-  .gallery-section__filter {
-    flex: 0 0 auto;
   }
 
   .gallery-section__grid {

@@ -31,6 +31,12 @@ Kết quả tổng hợp nằm trong `PHOTO_IMPORT_REPORT.md` và hằng
 trên website lấy trực tiếp từ `uniqueProcessedFiles`, không viết cứng trong
 component.
 
+Album mở rộng chỉ đếm các ảnh hợp lệ trong manifest này. Một số ảnh cố định cũ
+như `intro/_DSF1614.JPG` và `intro/night.png` vẫn được giữ nguyên ở phần mở đầu
+hoặc cover, nhưng không cộng thêm vào tổng album nếu chúng không có bản nguồn
+tương ứng trong `assets/dalat-trip-originals/`. Cách này vừa giữ nội dung cũ,
+vừa bảo đảm tổng hiển thị luôn khớp đúng kho nguồn.
+
 ## 3. Sửa caption, alt text và địa điểm
 
 Tìm `id` của ảnh trong `src/data/generated/trip-images.ts`, sau đó thêm một mục
