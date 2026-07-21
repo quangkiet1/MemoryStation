@@ -62,7 +62,7 @@ export function Reveal({
       },
       {
         rootMargin: "0px 0px -8% 0px",
-        threshold: 0.12,
+        threshold: 0.01,
       },
     );
 

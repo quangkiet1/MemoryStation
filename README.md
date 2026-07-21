@@ -15,6 +15,7 @@ Trang được thiết kế như một cuốn nhật ký điện tử dài, gồ
 - React `19.2.4` và TypeScript 5
 - Tailwind CSS 4 kết hợp CSS thuần trong `src/app/globals.css`
 - `next/image` để tối ưu ảnh
+- `sharp@0.34.5` và `exifr@7.1.3` cho pipeline ảnh cục bộ: tự xoay, tạo WebP và đọc thời gian EXIF; không xuất GPS
 - Metadata API và Open Graph Image của Next.js
 - Không dùng database, CMS, WebGL, thư viện animation hoặc lightbox nặng
 
@@ -67,6 +68,11 @@ npm run build
 Có thể dùng Vercel CLI thay cho dashboard với `npx vercel` và `npx vercel --prod`.
 
 ## 7. Cách thay ảnh
+
+Với kho ảnh chuyến đi số lượng lớn, dùng quy trình tự động trong
+[`docs/PHOTO_MANAGEMENT.md`](docs/PHOTO_MANAGEMENT.md) và chạy
+`npm run photos:sync`. File override chỉnh tay được giữ riêng, không bị script
+ghi đè.
 
 Thông số chi tiết cho từng ảnh nằm trong `public/images/README.md`. Quy trình chung:
 

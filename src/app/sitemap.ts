@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: siteUrl,
-      lastModified: new Date(`${tripData.endDate}T00:00:00+07:00`),
+      lastModified: new Date(`${tripData.actualEndDate}T00:00:00+07:00`),
       changeFrequency: "monthly",
       priority: 1,
     },

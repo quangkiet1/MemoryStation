@@ -1,8 +1,4 @@
 import type { TripData } from "@/types/trip";
-import {
-  formatVietnameseDateRange,
-  formatVietnameseShortDate,
-} from "@/utils/date";
 
 import Container from "../layout/Container";
 import ButtonLink from "../ui/ButtonLink";
@@ -17,17 +13,6 @@ const HERO_FALLBACK = "/images/placeholders/landscape.svg";
 export default function HeroSection({ trip }: HeroSectionProps) {
   const { hero } = trip;
   const heroImage = hero.image.src.trim() || trip.heroImage.trim() || HERO_FALLBACK;
-  const tripDateRange = formatVietnameseDateRange(
-    trip.startDate,
-    trip.endDate,
-    ".",
-  );
-  const overnightCount = trip.totalCalendarDays - trip.totalTripDays;
-  const tripFacts = [
-    `${String(overnightCount).padStart(2, "0")} đêm khởi hành`,
-    `${String(trip.totalTripDays).padStart(2, "0")} ngày Đà Lạt`,
-    `${trip.totalPeople} thành viên`,
-  ];
 
   return (
     <section className="hero-section" id="top" aria-labelledby="hero-title">
@@ -45,27 +30,20 @@ export default function HeroSection({ trip }: HeroSectionProps) {
 
       <Container className="hero-section__container" size="wide">
         <div className="hero-section__content">
-          <p className="hero-section__eyebrow">
-            {hero.eyebrow} · {tripDateRange}
-          </p>
+          <p className="hero-section__eyebrow">{hero.eyebrow}</p>
           <h1 className="hero-section__title" id="hero-title" tabIndex={-1}>
             {hero.title}
           </h1>
           <p className="hero-section__subtitle">{hero.subtitle}</p>
-          <p className="hero-section__description">
-            Khởi hành lúc{" "}
-            <time dateTime={`${trip.departureDate}T${trip.departureTime}`}>
-              {trip.departureTime} ngày{" "}
-              {formatVietnameseShortDate(trip.departureDate)}
-            </time>{" "}
-            · Đến Đà Lạt vào{" "}
-            <time dateTime={trip.arrivalDate}>
-              {trip.arrivalPeriod.toLocaleLowerCase("vi-VN")} {formatVietnameseShortDate(trip.arrivalDate)}
-            </time>
-          </p>
+          <p className="hero-section__date">{hero.dateLabel}</p>
+          <p className="hero-section__plan-note">{hero.planNote}</p>
+          <p className="hero-section__description">{hero.description}</p>
 
-          <p className="hero-section__facts" aria-label="Tóm tắt chuyến đi">
-            {tripFacts.join(" · ")}
+          <p className="hero-section__facts">
+            <span className="hero-section__facts-full">{hero.facts}</span>
+            <span className="hero-section__facts-compact">
+              {hero.compactFacts}
+            </span>
           </p>
 
           <div className="hero-section__actions">

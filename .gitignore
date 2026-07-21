@@ -23,6 +23,10 @@
 # misc
 .DS_Store
 *.pem
+/.photos-sync.lock
+
+# local trip photo originals (read-only source, too large for Git)
+/assets/dalat-trip-originals/
 
 # debug
 npm-debug.log*

@@ -1,17 +1,23 @@
 export type GalleryCategoryId =
   | "all"
+  | "departure"
+  | "joyful-day"
+  | "evening"
+  | "return"
   | "day-01"
   | "day-02"
   | "day-03"
   | "group"
   | "food"
-  | "candid";
+  | "candid"
+  | "unassigned";
 
 export type ImageCategoryId = Exclude<GalleryCategoryId, "all">;
 
 export type TripImage = {
   id: string;
   src: string;
+  thumbnailSrc?: string;
   alt: string;
   caption: string;
   location?: string;
@@ -35,6 +41,7 @@ export type SectionAnchor =
   | "letter"
   | "closing"
   | "departure"
+  | `chapter-${number}`
   | `day-${number}`;
 
 export type TripAction = {
@@ -87,6 +94,43 @@ export type TripDay = {
   galleryImages: TripImage[];
 };
 
+export type TripChapterMood =
+  | "excited"
+  | "joyful"
+  | "quiet"
+  | "bittersweet";
+
+export type TripChapterScheduleItem = {
+  id: string;
+  time?: string;
+  activity: string;
+  location?: string;
+  description?: string;
+};
+
+export type TripChapterDetail = {
+  label: string;
+  value: string;
+};
+
+export type TripChapter = {
+  id: string;
+  order: number;
+  label: string;
+  date: string;
+  timeLabel?: string;
+  shortTitle: string;
+  overviewDescription: string;
+  title: string;
+  description: string;
+  quote?: string;
+  mood: TripChapterMood;
+  coverImage: TripImage;
+  schedule?: TripChapterScheduleItem[];
+  galleryImages: TripImage[];
+  details?: TripChapterDetail[];
+};
+
 export type TripMember = {
   id: string;
   name: string;
@@ -127,6 +171,10 @@ export type HeroContent = {
   eyebrow: string;
   title: string;
   subtitle: string;
+  dateLabel: string;
+  planNote: string;
+  facts: string;
+  compactFacts: string;
   description: string;
   image: TripImage;
   primaryAction: TripAction;
@@ -186,27 +234,26 @@ export type TripData = {
   siteName: string;
   destination: string;
   startDate: string;
-  endDate: string;
+  plannedEndDate: string;
+  actualEndDate: string;
   departureDate: string;
   departureTime: string;
   arrivalDate: string;
   arrivalPeriod: string;
-  firstTripDay: string;
   returnDate: string;
+  returnPeriod: string;
   dateRangeLabel: string;
   description: string;
   heroImage: string;
-  totalCalendarDays: number;
-  totalTripDays: number;
   totalPeople: number;
-  totalLocations: number;
   totalPhotos: number;
+  plannedCalendarDays: number;
+  actualCalendarDays: number;
   navigation: NavigationItem[];
   hero: HeroContent;
   introduction: IntroductionContent;
   journeyOverview: SectionIntro;
-  departure: TripDeparture;
-  days: TripDay[];
+  chapters: TripChapter[];
   route: RouteContent;
   gallerySection: SectionIntro;
   galleryCategories: GalleryCategory[];

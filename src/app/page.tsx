@@ -16,6 +16,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { tripData } from "@/data/trip";
 
 export default function Home() {
+  const [departureChapter, ...remainingChapters] = tripData.chapters;
+
   return (
     <>
       <Header siteName={tripData.siteName} navigation={tripData.navigation} />
@@ -29,19 +31,20 @@ export default function Home() {
 
         <Reveal>
           <JourneyOverview
-            departure={tripData.departure}
+            chapters={tripData.chapters}
             intro={tripData.journeyOverview}
-            days={tripData.days}
           />
         </Reveal>
 
-        <Reveal>
-          <DepartureSection departure={tripData.departure} />
-        </Reveal>
+        {departureChapter ? (
+          <Reveal>
+            <DepartureSection chapter={departureChapter} />
+          </Reveal>
+        ) : null}
 
-        {tripData.days.map((day) => (
-          <Reveal key={day.id}>
-            <DaySection day={day} />
+        {remainingChapters.map((chapter) => (
+          <Reveal key={chapter.id}>
+            <DaySection chapter={chapter} />
           </Reveal>
         ))}
 

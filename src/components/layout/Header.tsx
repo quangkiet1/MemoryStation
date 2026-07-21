@@ -33,10 +33,21 @@ export function Header({
 
   useEffect(() => {
     let animationFrame = 0;
+    const firstNavigationTarget = document.getElementById(
+      navigationItems[0]?.href.slice(1) ?? "",
+    );
 
     const updateScrollState = () => {
       animationFrame = 0;
       setIsScrolled(window.scrollY > 24);
+
+      if (
+        firstNavigationTarget &&
+        firstNavigationTarget.getBoundingClientRect().top >
+          window.innerHeight * 0.5
+      ) {
+        setActiveSection("top");
+      }
     };
 
     const handleScroll = () => {
@@ -52,7 +63,7 @@ export function Header({
       window.removeEventListener("scroll", handleScroll);
       window.cancelAnimationFrame(animationFrame);
     };
-  }, []);
+  }, [navigationItems]);
 
   useEffect(() => {
     const sections = navigationItems.map(({ href }) =>

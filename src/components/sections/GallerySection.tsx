@@ -17,6 +17,8 @@ type GallerySectionProps = {
   intro?: SectionIntro;
 };
 
+const PAGE_SIZE = 24;
+
 const DEFAULT_INTRO: SectionIntro = {
   eyebrow: "Album ảnh",
   title: "Một cuộn phim chưa muốn khép lại",
@@ -26,12 +28,14 @@ const DEFAULT_INTRO: SectionIntro = {
 
 const DEFAULT_CATEGORIES: GalleryCategory[] = [
   { id: "all", label: "Tất cả" },
-  { id: "day-01", label: "Ngày 01" },
-  { id: "day-02", label: "Ngày 02" },
-  { id: "day-03", label: "Ngày 03" },
+  { id: "departure", label: "Đêm khởi hành" },
+  { id: "joyful-day", label: "Ngày vui nhất" },
+  { id: "food", label: "Ăn uống" },
+  { id: "evening", label: "Buổi tối cùng nhau" },
   { id: "group", label: "Ảnh nhóm" },
-  { id: "food", label: "Đồ ăn" },
   { id: "candid", label: "Ảnh chụp lén" },
+  { id: "return", label: "Chuyến xe trở về" },
+  { id: "unassigned", label: "Chưa phân loại" },
 ];
 
 export function GallerySection({
@@ -44,6 +48,7 @@ export function GallerySection({
   const [activeCategory, setActiveCategory] =
     useState<GalleryCategoryId>("all");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const selectedCategory = availableCategories.some(
     (category) => category.id === activeCategory,
@@ -61,20 +66,29 @@ export function GallerySection({
     );
   }, [images, selectedCategory]);
 
+  const visibleImages = useMemo(
+    () => filteredImages.slice(0, visibleCount),
+    [filteredImages, visibleCount],
+  );
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<GalleryCategoryId, number>([
+      ["all", images.length],
+    ]);
+    for (const image of images) {
+      for (const categoryId of new Set(image.categories)) {
+        counts.set(categoryId, (counts.get(categoryId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [images]);
+
   const closeLightbox = useCallback(() => setSelectedIndex(null), []);
 
   const selectCategory = (categoryId: GalleryCategoryId) => {
     setActiveCategory(categoryId);
     setSelectedIndex(null);
-  };
-
-  const getCategoryCount = (categoryId: GalleryCategoryId) => {
-    if (categoryId === "all") {
-      return images.length;
-    }
-
-    return images.filter((image) => image.categories.includes(categoryId))
-      .length;
+    setVisibleCount(PAGE_SIZE);
   };
 
   return (
@@ -115,7 +129,7 @@ export function GallerySection({
                   className="gallery-section__filter-count"
                   aria-hidden="true"
                 >
-                  {getCategoryCount(category.id)}
+                  {categoryCounts.get(category.id) ?? 0}
                 </span>
               </button>
             );
@@ -123,53 +137,78 @@ export function GallerySection({
         </div>
 
         <p className="gallery-section__count" aria-live="polite">
-          Đang hiển thị {filteredImages.length} ảnh
+          Đang hiển thị {visibleImages.length} / {filteredImages.length} ảnh
         </p>
 
         {filteredImages.length > 0 ? (
-          <div className="gallery-section__grid">
-            {filteredImages.map((image, index) => {
-              const captionId = `gallery-caption-${image.id}`;
+          <>
+            <div className="gallery-section__grid">
+              {visibleImages.map((image, index) => {
+                const captionId = `gallery-caption-${image.id}`;
 
-              return (
-                <figure key={image.id} className="gallery-card">
-                  <button
-                    className="gallery-card__button"
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-label={`Mở ảnh: ${image.alt}`}
-                    aria-describedby={captionId}
-                    onClick={() => setSelectedIndex(index)}
-                  >
-                    <SafeImage
-                      className="gallery-card__image"
-                      src={image.src}
-                      alt={image.alt}
-                      width={image.width}
-                      height={image.height}
-                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                      style={
-                        image.objectPosition
-                          ? { objectPosition: image.objectPosition }
-                          : undefined
-                      }
-                    />
-                    <span className="gallery-card__open-cue" aria-hidden="true">
-                      Xem ảnh
-                    </span>
-                  </button>
-                  <figcaption id={captionId} className="gallery-card__caption">
-                    <span>{image.caption}</span>
-                    {image.location ? (
-                      <span className="gallery-card__location">
-                        {image.location}
+                return (
+                  <figure key={image.id} className="gallery-card">
+                    <button
+                      className="gallery-card__button"
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`Mở ảnh: ${image.alt}`}
+                      aria-describedby={captionId}
+                      onClick={() => setSelectedIndex(index)}
+                    >
+                      <SafeImage
+                        className="gallery-card__image"
+                        src={image.thumbnailSrc ?? image.src}
+                        alt={image.alt}
+                        width={image.width}
+                        height={image.height}
+                        loading="lazy"
+                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                        style={
+                          image.objectPosition
+                            ? { objectPosition: image.objectPosition }
+                            : undefined
+                        }
+                      />
+                      <span
+                        className="gallery-card__open-cue"
+                        aria-hidden="true"
+                      >
+                        Xem ảnh
                       </span>
-                    ) : null}
-                  </figcaption>
-                </figure>
-              );
-            })}
-          </div>
+                    </button>
+                    <figcaption
+                      id={captionId}
+                      className="gallery-card__caption"
+                    >
+                      <span>{image.caption}</span>
+                      {image.location ? (
+                        <span className="gallery-card__location">
+                          {image.location}
+                        </span>
+                      ) : null}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+
+            {visibleImages.length < filteredImages.length ? (
+              <div className="gallery-section__load-more">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((count) =>
+                      Math.min(count + PAGE_SIZE, filteredImages.length),
+                    )
+                  }
+                >
+                  Xem thêm ảnh
+                  <span aria-hidden="true">↓</span>
+                </button>
+              </div>
+            ) : null}
+          </>
         ) : (
           <div className="gallery-section__empty" role="status">
             <p>Chưa có ảnh trong danh mục này.</p>

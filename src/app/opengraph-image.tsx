@@ -7,7 +7,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
-  const tripSummary = `${String(tripData.totalCalendarDays).padStart(2, "0")} ngày lịch · ${String(tripData.totalTripDays).padStart(2, "0")} ngày Đà Lạt · ${tripData.totalPeople} người`;
+  const tripSummary = tripData.hero.compactFacts;
 
   return new ImageResponse(
     (
@@ -46,7 +46,7 @@ export default function OpenGraphImage() {
               textTransform: "uppercase",
             }}
           >
-            Một phần thanh xuân
+            {tripData.hero.eyebrow}
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div
@@ -63,8 +63,8 @@ export default function OpenGraphImage() {
             <div
               style={{
                 display: "flex",
-                fontSize: 31,
-                letterSpacing: 12,
+                fontSize: 26,
+                letterSpacing: 6,
                 marginTop: 28,
               }}
             >

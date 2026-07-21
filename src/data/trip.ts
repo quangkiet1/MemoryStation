@@ -1,10 +1,13 @@
 import type {
   GalleryCategory,
+  TripChapter,
   TripData,
   TripDay,
   TripDeparture,
   TripImage,
 } from "@/types/trip";
+import { generatedTripImageSummary } from "@/data/generated/trip-images";
+import { resolveTripGallery } from "@/data/trip-gallery";
 import {
   formatVietnameseDate,
   formatVietnameseDateRange,
@@ -12,19 +15,26 @@ import {
 } from "@/utils/date";
 
 const START_DATE = "2026-07-06";
-const END_DATE = "2026-07-09";
+const PLANNED_END_DATE = "2026-07-09";
+const ACTUAL_END_DATE = "2026-07-08";
 const DEPARTURE_DATE = START_DATE;
 const DEPARTURE_TIME = "23:45";
 const ARRIVAL_DATE = "2026-07-07";
 const ARRIVAL_PERIOD = "Sáng sớm";
-const FIRST_TRIP_DAY = ARRIVAL_DATE;
-const SECOND_TRIP_DAY = "2026-07-08";
-const RETURN_DATE = END_DATE;
-const TOTAL_CALENDAR_DAYS = 4;
-const TOTAL_TRIP_DAYS = 3;
+const RETURN_DATE = ACTUAL_END_DATE;
+const RETURN_PERIOD = "Sáng sớm";
+const PLANNED_CALENDAR_DAYS = 4;
+const ACTUAL_CALENDAR_DAYS = 3;
 const TOTAL_PEOPLE = 11;
-const TOTAL_LOCATIONS = 12;
-const TOTAL_PHOTOS = 486;
+const TOTAL_PHOTOS = generatedTripImageSummary.uniqueProcessedFiles;
+
+const LEGACY_SECOND_TRIP_DAY = "2026-07-08";
+
+// Các số liệu mẫu cũ được giữ lại để đối chiếu, không còn hiển thị như dữ liệu thật.
+export const preservedLegacyTripFacts = {
+  totalLocations: 12,
+  totalPhotos: TOTAL_PHOTOS,
+} as const;
 
 const heroImage = {
   id: "hero-dalat",
@@ -32,7 +42,7 @@ const heroImage = {
   alt: "Thung lũng Đà Lạt phủ sương dưới nắng sớm",
   caption: "Thành phố hiện ra sau một lớp sương mỏng.",
   location: "Đà Lạt, Lâm Đồng",
-  categories: ["day-01", "group"],
+  categories: ["joyful-day", "group"],
   width: 1920,
   height: 1080,
   objectPosition: "center 48%",
@@ -45,7 +55,7 @@ const introductionImages = [
     alt: "Buổi sáng nhiều sương nhìn từ cửa sổ homestay",
     caption: "Buổi sáng đầu tiên, bình yên nằm ngay ngoài ô cửa.",
     location: "Homestay",
-    categories: ["day-01", "candid"],
+    categories: ["joyful-day", "candid"],
     width: 1200,
     height: 900,
   },
@@ -55,7 +65,7 @@ const introductionImages = [
     alt: "Những chiếc ba lô của nhóm đặt cạnh nhau",
     caption: "Mười một chiếc ba lô và rất nhiều điều chưa biết đang chờ.",
     location: "Homestay",
-    categories: ["day-01", "group"],
+    categories: ["joyful-day", "group"],
     width: 900,
     height: 1200,
   },
@@ -65,7 +75,7 @@ const introductionImages = [
     alt: "Con đường nhỏ uốn qua rừng thông Đà Lạt",
     caption: "Con đường đầu tiên dẫn cả nhóm vào màu xanh của phố núi.",
     location: "Đường vào trung tâm Đà Lạt",
-    categories: ["day-01", "candid"],
+    categories: ["joyful-day", "candid"],
     width: 1200,
     height: 800,
   },
@@ -78,7 +88,7 @@ const day01Gallery = [
     alt: "Cả nhóm đi ăn bánh xá xíu",
     caption: "Tấm ảnh nhóm đầu tiên, buổi đi ăn đầy hào hứng.",
     location: "",
-    categories: ["day-01", "group"],
+    categories: ["joyful-day", "group"],
     width: 1200,
     height: 900,
     objectPosition: "center 58%",
@@ -89,7 +99,7 @@ const day01Gallery = [
     alt: "tấm ảnh đi coffe",
     caption: "Những tấm hình thật vui nhộn và đầy ấp kỉ niệm.",
     location: "Quán coffe Cheo Veo",
-    categories: ["day-01", "food"],
+    categories: ["joyful-day", "food"],
     width: 900,
     height: 1200,
   },
@@ -99,7 +109,7 @@ const day01Gallery = [
     alt: "Những tấm hình dễ thương",
     caption: "Những bước hình dễ thương biết bao giờ có lại.",
     location: "Quán coffe Cheo Veo",
-    categories: ["day-01", "candid"],
+    categories: ["joyful-day", "candid"],
     width: 1200,
     height: 800,
   },
@@ -172,7 +182,18 @@ const day03Gallery = [
   },
 ] satisfies TripImage[];
 
-const departure = {
+const departureCoverImage = {
+  id: "departure-cover",
+  src: "/images/intro/night.png",
+  alt: introductionImages[1].alt,
+  caption: "Hành lý đã sẵn sàng cho chuyến xe đêm.",
+  location: introductionImages[1].location,
+  categories: ["departure", "group", "candid"],
+  width: 960,
+  height: 960,
+} satisfies TripImage;
+
+export const preservedLegacyDeparture = {
   id: "departure",
   date: DEPARTURE_DATE,
   time: DEPARTURE_TIME,
@@ -211,55 +232,164 @@ const departure = {
   },
 } satisfies TripDeparture;
 
-const days = [
+const chapters = [
   {
-    id: "day-01",
-    dayNumber: 1,
-    date: formatVietnameseDate(FIRST_TRIP_DAY),
-    dateTime: FIRST_TRIP_DAY,
-    shortTitle: "Đến Đà Lạt vào sáng sớm",
-    overviewDescription: "Ngày vui chơi đầu tiên",
-    title: "Buổi sáng đầu tiên tại Đà Lạt",
-    introduction: `Sau những giấc ngủ chập chờn lướt qua màn đêm, mười một đứa mình chính thức mở mắt đón bình minh Đà Lạt vào rạng sáng ${formatVietnameseShortDate(DEPARTURE_DATE)}. Bước xuống xe, hơi lạnh đặc trưng của phố núi lùa qua từng nếp áo.\n\nGiữa những con đường vẫn đang chìm trong vẻ tĩnh mịch tinh khôi, mười một mảnh ghép vô thức kéo cao cổ áo, nép sát vào nhau hơn một chút. Bao nhiêu mệt mỏi bỗng chốc tan biến, chỉ còn lại những ánh mắt lấp lánh nụ cười. Ngày rong chơi đầu tiên của chúng mình đã bắt đầu bằng một sớm mai trong trẻo và ấm áp như thế.`,
-    weather: "18°C, nhiều sương mù",
-    mood: "Hóa hức, tò mò, rộn rã",
-    favoriteFood: "Bánh mì xíu mại",
-    favoriteMoment: "Cùng nhau đi ăn",
-    quote: "",
-    locations: [],
+    id: "chapter-01",
+    order: 1,
+    label: "CHƯƠNG 01",
+    date: DEPARTURE_DATE,
+    timeLabel: DEPARTURE_TIME,
+    shortTitle: "ĐÊM KHỞI HÀNH",
+    overviewDescription: `${DEPARTURE_TIME} lên xe · Tâm trạng háo hức`,
+    title: "Chúng mình mang theo cả sự háo hức lên chuyến xe đêm",
+    description: `Lúc ${DEPARTURE_TIME} ngày ${formatVietnameseDate(DEPARTURE_DATE)}, ${TOTAL_PEOPLE} thành viên cùng mang hành lý bước lên chuyến xe đi Đà Lạt. Không ai biết những ngày phía trước sẽ diễn ra như thế nào, chỉ biết lúc ấy tất cả đều rất háo hức.\n\nSau một đêm di chuyển, cả nhóm đến Đà Lạt vào sáng sớm ngày ${formatVietnameseShortDate(ARRIVAL_DATE)}. Cái lạnh đầu ngày và cảm giác vừa đặt chân đến thành phố đã mở đầu cho hành trình mà mọi người mong chờ từ lâu.`,
+    mood: "excited",
+    coverImage: departureCoverImage,
     schedule: [
       {
-        id: "day-01-arrival",
-        timeLabel: "Sáng sớm",
+        id: "chapter-01-gather",
+        time: `Trước ${DEPARTURE_TIME}`,
+        activity: "Tập trung và kiểm tra hành lý",
+      },
+      {
+        id: "chapter-01-board",
+        time: DEPARTURE_TIME,
+        activity: "Lên xe đi Đà Lạt",
+      },
+      {
+        id: "chapter-01-overnight",
+        time: "Trong đêm",
+        activity: "Cùng nhau di chuyển",
+      },
+      {
+        id: "chapter-01-arrival",
+        time: `Sáng sớm ${formatVietnameseShortDate(ARRIVAL_DATE)}`,
         activity: "Đến Đà Lạt",
       },
-      {
-        id: "day-01-morning",
-        timeLabel: "Buổi sáng",
-        activity: "Bắt đầu hành trình ngày đầu tiên",
-      },
-      {
-        id: "day-01-updating",
-        activity: "Các hoạt động tiếp theo sẽ được cập nhật sau",
-      },
     ],
+    galleryImages: [],
+  },
+  {
+    id: "chapter-02",
+    order: 2,
+    label: "CHƯƠNG 02",
+    date: ARRIVAL_DATE,
+    shortTitle: "NGÀY RỰC RỠ NHẤT",
+    overviewDescription:
+      "Ăn uống, vui chơi và nhậu cùng nhau · Ngày có nhiều tiếng cười nhất",
+    title: "Ngày mà tất cả chúng mình đã cười thật nhiều",
+    description: `Sau những giấc ngủ chập chờn lướt qua màn đêm, mười một đứa mình chính thức mở mắt đón bình minh Đà Lạt vào rạng sáng ${formatVietnameseShortDate(ARRIVAL_DATE)}. Bước xuống xe, hơi lạnh đặc trưng của phố núi lùa qua từng nếp áo.\n\nGiữa những con đường vẫn đang chìm trong vẻ tĩnh mịch tinh khôi, mười một mảnh ghép vô thức kéo cao cổ áo, nép sát vào nhau hơn một chút. Bao nhiêu mệt mỏi bỗng chốc tan biến, chỉ còn lại những ánh mắt lấp lánh nụ cười. Ngày rong chơi đầu tiên của chúng mình đã bắt đầu bằng một sớm mai trong trẻo và ấm áp như thế.\n\nSau khi đến Đà Lạt vào sáng sớm, cả nhóm bắt đầu một ngày đầy năng lượng. Chúng mình cùng nhau đi chơi, ăn uống, chụp ảnh và tận hưởng không khí của thành phố.\n\nBuổi tối, cả nhóm ngồi lại cùng nhau, ăn uống, nhậu và kể đủ thứ chuyện. Có những khoảnh khắc lúc ấy chỉ thấy vui, nhưng sau này nhìn lại mới nhận ra đó chính là phần rực rỡ nhất của cả chuyến đi.`,
+    quote:
+      "Ngày hôm đó, chúng mình đã vui như thể chuyến đi vẫn còn rất dài.",
+    mood: "joyful",
     coverImage: {
       id: "day-01-cover",
       src: "/images/days/day-01/_DSF1565.JPG",
       alt: "Hồ Xuân Hương trong màn sương buổi sớm",
       caption: "Ngày vui chơi đầu tiên bắt đầu trong màn sương sớm.",
       location: "Đà Lạt",
-      categories: ["day-01"],
+      categories: ["joyful-day"],
       width: 1200,
       height: 900,
     },
+    schedule: [
+      {
+        id: "chapter-02-arrival",
+        time: "Sáng sớm",
+        activity: "Đến Đà Lạt",
+      },
+      {
+        id: "chapter-02-morning",
+        time: "Buổi sáng",
+        activity: "Ăn sáng và bắt đầu đi chơi",
+      },
+      {
+        id: "chapter-02-noon",
+        time: "Buổi trưa",
+        activity: "Ăn uống cùng nhau",
+      },
+      {
+        id: "chapter-02-afternoon",
+        time: "Buổi chiều",
+        activity: "Tham quan và chụp ảnh",
+      },
+      {
+        id: "chapter-02-evening",
+        time: "Buổi tối",
+        activity: "Cả nhóm ăn uống, nhậu và trò chuyện",
+      },
+    ],
     galleryImages: day01Gallery,
+    details: [
+      { label: "Thời tiết", value: "18°C, nhiều sương mù" },
+      { label: "Tâm trạng", value: "Hóa hức, tò mò, rộn rã" },
+      { label: "Món nhớ nhất", value: "Bánh mì xíu mại" },
+      { label: "Khoảnh khắc", value: "Cùng nhau đi ăn" },
+    ],
   },
+  {
+    id: "chapter-03",
+    order: 3,
+    label: "CHƯƠNG 03",
+    date: ARRIVAL_DATE,
+    timeLabel: "Cuối ngày",
+    shortTitle: "KHOẢNH KHẮC MỌI THỨ ĐỔI HƯỚNG",
+    overviewDescription:
+      "Một người bạn nhận tin buồn · Chuyến đi phải thay đổi",
+    title: "Niềm vui chậm lại sau một tin buồn",
+    description: `Ngày đầu tiên đã diễn ra với rất nhiều tiếng cười. Nhưng đến cuối ngày, một người bạn trong nhóm bất ngờ nhận được tin buồn.\n\nKhông ai chuẩn bị trước cho khoảnh khắc ấy. Chuyến đi vốn được dự kiến kéo dài đến ngày ${formatVietnameseShortDate(PLANNED_END_DATE)} buộc phải thay đổi. Cả nhóm quyết định thu xếp hành lý và trở về Sài Gòn sớm vào sáng hôm sau.\n\nKhông cần kể rõ điều gì đã xảy ra. Chỉ cần nhớ rằng từ khoảnh khắc đó, không khí của chuyến đi đã chậm lại.`,
+    quote:
+      "Có những khoảnh khắc khiến một chuyến đi đang vui bỗng trở nên thật yên lặng.",
+    mood: "quiet",
+    coverImage: introductionImages[2],
+    galleryImages: [],
+  },
+  {
+    id: "chapter-04",
+    order: 4,
+    label: "CHƯƠNG 04",
+    date: RETURN_DATE,
+    timeLabel: RETURN_PERIOD,
+    shortTitle: "CHUYẾN XE TRỞ VỀ SỚM",
+    overviewDescription:
+      "Trở về Sài Gòn · Một đoạn kết nhiều tiếc nuối",
+    title: "Đà Lạt vẫn còn đó, nhưng chuyến đi đã phải dừng lại",
+    description: `Sáng sớm ngày ${formatVietnameseDate(RETURN_DATE)}, cả nhóm thu dọn hành lý và lên xe trở về Sài Gòn.\n\nTheo kế hoạch ban đầu, chúng mình vẫn còn thêm thời gian ở Đà Lạt. Vẫn còn những địa điểm chưa đi, những bức ảnh chưa chụp và những câu chuyện chưa kịp kể.\n\nChuyến xe rời khỏi thành phố sớm hơn dự kiến. Không ai nói quá nhiều, nhưng có lẽ trong lòng mỗi người đều có một chút tiếc nuối.`,
+    quote:
+      "Chúng mình rời Đà Lạt sớm hơn dự định, mang theo cả niềm vui lẫn những điều còn dang dở.",
+    mood: "bittersweet",
+    coverImage: introductionImages[1],
+    schedule: [
+      {
+        id: "chapter-04-packing",
+        time: RETURN_PERIOD,
+        activity: "Thu dọn hành lý",
+      },
+      {
+        id: "chapter-04-leave-stay",
+        activity: "Chuẩn bị rời nơi ở",
+      },
+      {
+        id: "chapter-04-board",
+        activity: "Lên xe trở về Sài Gòn",
+      },
+      {
+        id: "chapter-04-end",
+        activity: "Chuyến đi chính thức kết thúc sớm",
+      },
+    ],
+    galleryImages: [],
+  },
+] satisfies TripChapter[];
+
+// Dữ liệu minh họa cũ được giữ nguyên để người dùng đối chiếu, nhưng không được
+// đưa vào câu chuyện thực tế vì nhóm đã trở về từ sáng sớm 08/07/2026.
+export const preservedLegacyPlannedDays = [
   {
     id: "day-02",
     dayNumber: 2,
-    date: formatVietnameseDate(SECOND_TRIP_DAY),
-    dateTime: SECOND_TRIP_DAY,
+    date: formatVietnameseDate(LEGACY_SECOND_TRIP_DAY),
+    dateTime: LEGACY_SECOND_TRIP_DAY,
     shortTitle: "Trọn một ngày tại Đà Lạt",
     overviewDescription: "",
     title: "Một ngày ở giữa những kỷ niệm",
@@ -287,8 +417,8 @@ const days = [
   {
     id: "day-03",
     dayNumber: 3,
-    date: formatVietnameseDate(RETURN_DATE),
-    dateTime: RETURN_DATE,
+    date: formatVietnameseDate(PLANNED_END_DATE),
+    dateTime: PLANNED_END_DATE,
     shortTitle: "Ngày cuối và lên xe trở về",
     overviewDescription: "",
     title: "Ngày cuối cùng, chúng mình bắt đầu thấy nhớ",
@@ -338,129 +468,146 @@ const days = [
 
 export const galleryCategories = [
   { id: "all", label: "Tất cả" },
-  { id: "day-01", label: "Ngày 01" },
-  { id: "day-02", label: "Ngày 02" },
-  { id: "day-03", label: "Ngày 03" },
+  { id: "departure", label: "Đêm khởi hành" },
+  { id: "joyful-day", label: "Ngày vui nhất" },
+  { id: "food", label: "Ăn uống" },
+  { id: "evening", label: "Buổi tối cùng nhau" },
   { id: "group", label: "Ảnh nhóm" },
-  { id: "food", label: "Đồ ăn" },
   { id: "candid", label: "Ảnh chụp lén" },
+  { id: "return", label: "Chuyến xe trở về" },
+  { id: "unassigned", label: "Chưa phân loại" },
 ] satisfies GalleryCategory[];
 
-const gallery = [
-  ...day01Gallery,
+const gallery = resolveTripGallery([...day01Gallery, departureCoverImage]);
+
+export const preservedLegacyGallery = [
   ...day02Gallery,
   ...day03Gallery,
 ] satisfies TripImage[];
 
+const TRIP_DESCRIPTION =
+  "Có những chuyến đi không diễn ra trọn vẹn như dự định, nhưng những gì đã cùng nhau trải qua vẫn đủ để trở thành một kỷ niệm dài.";
+
+// Hai đoạn giới thiệu cũ được lưu để đối chiếu vì có chi tiết thời lượng không
+// còn đúng với hành trình thực tế. Nội dung này không được render.
+export const preservedLegacyIntroduction = [
+  `Đồng hồ điểm ${DEPARTURE_TIME} ngày ${formatVietnameseDate(DEPARTURE_DATE)}, chuyến xe mang theo thanh xuân của chúng mình lăn bánh. Từ những chiếc vali ních chặt đồ được chuẩn bị vội vã, đến khoảnh khắc 11 đứa cười nói rôm rả bước lên xe, giấc mơ Đà Lạt đã không còn là những dòng tin nhắn dang dở. Bốn ngày trôi qua tựa như một cái chớp mắt, nhưng lại đong đầy hơi ấm. Đủ để 11 người kề vai nhau đi qua những đoạn đèo mù sương, hít hà cái se lạnh của sớm mai, và rộn vang tiếng cười bên mâm cơm nghi ngút khói.`,
+  `Ngày ${formatVietnameseShortDate(PLANNED_END_DATE)}, tụi mình lên xe trở về. Hành trang mang theo giờ đây nặng trĩu những khung hình và vô vàn câu chuyện chưa kể hết. Để rồi mai này, dù thời gian có trôi đi bao lâu, chỉ cần lật giở lại những ký ức này, tim mình vẫn sẽ rung lên những nhịp đập rộn rã, và chúng ta vẫn sẽ cười tươi hệt như ngày hôm đó.`,
+] as const;
+
+export const preservedLegacyCopy = {
+  introductionTitle: "Một chuyến đi bắt đầu từ những cuộc trò chuyện vu vơ",
+  firstDay: {
+    shortTitle: "Đến Đà Lạt vào sáng sớm",
+    overviewDescription: "Ngày vui chơi đầu tiên",
+    title: "Buổi sáng đầu tiên tại Đà Lạt",
+    schedule: ["Đến Đà Lạt", "Bắt đầu hành trình ngày đầu tiên"],
+  },
+} as const;
+
 export const tripData = {
-  siteName: `Đà Lạt — ${TOTAL_CALENDAR_DAYS} Days, 1 Story`,
+  siteName: "ĐÀ LẠT — CHUYẾN ĐI NGẮN, KỶ NIỆM DÀI",
   destination: "Đà Lạt",
   startDate: START_DATE,
-  endDate: END_DATE,
+  plannedEndDate: PLANNED_END_DATE,
+  actualEndDate: ACTUAL_END_DATE,
   departureDate: DEPARTURE_DATE,
   departureTime: DEPARTURE_TIME,
   arrivalDate: ARRIVAL_DATE,
   arrivalPeriod: ARRIVAL_PERIOD,
-  firstTripDay: FIRST_TRIP_DAY,
   returnDate: RETURN_DATE,
-  dateRangeLabel: formatVietnameseDateRange(START_DATE, END_DATE),
-  description:
-    "Một đêm di chuyển và ba ngày tại Đà Lạt để cùng nhau lưu lại một phần thanh xuân.",
+  returnPeriod: RETURN_PERIOD,
+  dateRangeLabel: formatVietnameseDateRange(START_DATE, ACTUAL_END_DATE),
+  description: TRIP_DESCRIPTION,
   heroImage: heroImage.src,
-  totalCalendarDays: TOTAL_CALENDAR_DAYS,
-  totalTripDays: TOTAL_TRIP_DAYS,
   totalPeople: TOTAL_PEOPLE,
-  totalLocations: TOTAL_LOCATIONS,
   totalPhotos: TOTAL_PHOTOS,
+  plannedCalendarDays: PLANNED_CALENDAR_DAYS,
+  actualCalendarDays: ACTUAL_CALENDAR_DAYS,
   navigation: [
-    { id: "nav-home", label: "Trang đầu", href: "#top" },
-    { id: "nav-journey", label: "Hành trình", href: "#journey" },
-    { id: "nav-gallery", label: "Album", href: "#gallery" },
-    { id: "nav-members", label: "Thành viên", href: "#members" },
-    { id: "nav-memories", label: "Kỷ niệm", href: "#memories" },
+    { id: "nav-departure", label: "Khởi hành", href: "#chapter-01" },
+    { id: "nav-joyful", label: "Ngày vui nhất", href: "#chapter-02" },
+    { id: "nav-turn", label: "Đổi hướng", href: "#chapter-03" },
+    { id: "nav-return", label: "Trở về", href: "#chapter-04" },
   ],
   hero: {
-    eyebrow: "NHẬT KÝ HÀNH TRÌNH",
+    eyebrow: "A SHORT TRIP, A LONG MEMORY",
     title: "ĐÀ LẠT",
-    subtitle: `${TOTAL_CALENDAR_DAYS} DAYS, 1 STORY`,
-    description: `Một đêm trên xe, ba ngày ở phố núi và một câu chuyện của ${TOTAL_PEOPLE} chúng mình.`,
+    subtitle: "CHUYẾN ĐI NGẮN, KỶ NIỆM DÀI",
+    dateLabel: formatVietnameseDateRange(START_DATE, ACTUAL_END_DATE, "."),
+    planNote: `Dự kiến trở về ${formatVietnameseShortDate(PLANNED_END_DATE)} · Thực tế trở về sớm vào sáng ${formatVietnameseShortDate(RETURN_DATE)}`,
+    facts: `${TOTAL_PEOPLE} người · 01 chuyến xe đêm · 01 ngày rực rỡ · Một đoạn kết dang dở`,
+    compactFacts: `${TOTAL_PEOPLE} người · 06–08/07/2026`,
+    description: TRIP_DESCRIPTION,
     image: heroImage,
-    primaryAction: { label: "Bắt đầu hành trình", href: "#introduction" },
-    secondaryAction: { label: "Xem album ảnh", href: "#gallery" },
+    primaryAction: { label: "Bắt đầu câu chuyện", href: "#introduction" },
+    secondaryAction: {
+      label: "Xem những khoảnh khắc vui nhất",
+      href: "#chapter-02",
+    },
   },
   introduction: {
     eyebrow: "CHƯƠNG MỞ ĐẦU",
-    title: "Một chuyến đi bắt đầu từ những cuộc trò chuyện vu vơ",
+    title: "Một hành trình không kết thúc như dự định",
     body: [
-      `Đồng hồ điểm ${DEPARTURE_TIME} ngày ${formatVietnameseDate(DEPARTURE_DATE)}, chuyến xe mang theo thanh xuân của chúng mình lăn bánh. Từ những chiếc vali ních chặt đồ được chuẩn bị vội vã, đến khoảnh khắc 11 đứa cười nói rôm rả bước lên xe, giấc mơ Đà Lạt đã không còn là những dòng tin nhắn dang dở. Bốn ngày trôi qua tựa như một cái chớp mắt, nhưng lại đong đầy hơi ấm. Đủ để 11 người kề vai nhau đi qua những đoạn đèo mù sương, hít hà cái se lạnh của sớm mai, và rộn vang tiếng cười bên mâm cơm nghi ngút khói.`,
-      `Ngày ${formatVietnameseShortDate(RETURN_DATE)}, tụi mình lên xe trở về. Hành trang mang theo giờ đây nặng trĩu những khung hình và vô vàn câu chuyện chưa kể hết. Để rồi mai này, dù thời gian có trôi đi bao lâu, chỉ cần lật giở lại những ký ức này, tim mình vẫn sẽ rung lên những nhịp đập rộn rã, và chúng ta vẫn sẽ cười tươi hệt như ngày hôm đó.`,
+      `Ban đầu, chúng mình đã nghĩ đây sẽ là một chuyến đi kéo dài đến ngày ${formatVietnameseDate(PLANNED_END_DATE)}.`,
+      `Cả nhóm lên xe lúc ${DEPARTURE_TIME} ngày ${formatVietnameseShortDate(DEPARTURE_DATE)} và đến Đà Lạt vào sáng sớm hôm sau. Ngày ${formatVietnameseShortDate(ARRIVAL_DATE)} đã diễn ra với rất nhiều tiếng cười, những bữa ăn, những lần cùng nhau đi chơi và một buổi tối ngồi lại thật vui.`,
+      `Nhưng chuyến đi không kết thúc theo cách mà tất cả đã dự tính. Một tin buồn vào cuối ngày khiến cả nhóm phải thu xếp hành lý và trở về Sài Gòn vào sáng ${formatVietnameseShortDate(RETURN_DATE)}.`,
+      "Vì vậy, trang web này không chỉ lưu lại những nơi đã đi qua. Đây còn là nơi giữ lại một chuyến đi vừa vui, vừa buồn và còn rất nhiều điều chưa kịp hoàn thành.",
     ],
-    dateLabel: `Khởi hành đêm ${formatVietnameseShortDate(DEPARTURE_DATE)} · Đến Đà Lạt sáng ${formatVietnameseShortDate(ARRIVAL_DATE)} · Trở về ngày ${formatVietnameseDate(RETURN_DATE)}`,
+    dateLabel: `Khởi hành ${formatVietnameseShortDate(DEPARTURE_DATE)} · Đến Đà Lạt ${formatVietnameseShortDate(ARRIVAL_DATE)} · Trở về sớm ${formatVietnameseDate(RETURN_DATE)}`,
     images: introductionImages,
   },
   journeyOverview: {
-    eyebrow: "MỘT ĐÊM · BA NGÀY",
-    title: "Bốn phần, cùng ghép thành một hành trình",
+    eyebrow: "BỐN CHƯƠNG CẢM XÚC",
+    title: "Một chuyến đi, bốn nhịp cảm xúc",
     description:
-      `Một đêm di chuyển đến Đà Lạt, ba ngày vui chơi tại phố núi và ${TOTAL_PEOPLE} thành viên cùng nhau viết nên câu chuyện này.`,
+      "Từ háo hức, rực rỡ đến khoảng lặng và chuyến xe trở về sớm — mọi phần của câu chuyện đều được giữ lại theo đúng thứ tự đã xảy ra.",
   },
-  departure,
-  days,
+  chapters,
   route: {
     eyebrow: "DÒNG THỜI GIAN",
-    title: "Từ chuyến xe đêm đến ngày trở về",
+    title: "Từ đêm háo hức đến chuyến xe trở về sớm",
     description:
-      "Sáu cột mốc giúp chúng mình nhớ rõ hành trình đã bắt đầu, tiếp diễn và khép lại như thế nào.",
+      "Bốn cột mốc giữ lại nhịp cảm xúc của một hành trình đã đổi hướng sớm hơn dự kiến.",
     points: [
       {
-        id: "timeline-departure",
+        id: "timeline-chapter-01",
         order: 1,
-        name: "Lên xe khởi hành đi Đà Lạt",
+        name: "Đêm khởi hành",
         dayLabel: `${DEPARTURE_TIME} · ${formatVietnameseDate(DEPARTURE_DATE)}`,
       },
       {
-        id: "timeline-overnight",
+        id: "timeline-chapter-02",
         order: 2,
-        name: "Di chuyển đến Đà Lạt",
-        dayLabel: `Trong đêm ${formatVietnameseShortDate(DEPARTURE_DATE)}`,
+        name: "Ngày rực rỡ nhất",
+        dayLabel: formatVietnameseDate(ARRIVAL_DATE),
       },
       {
-        id: "timeline-arrival",
+        id: "timeline-chapter-03",
         order: 3,
-        name: "Đến Đà Lạt",
-        dayLabel: `${ARRIVAL_PERIOD} · ${formatVietnameseDate(ARRIVAL_DATE)}`,
+        name: "Khoảnh khắc mọi thứ đổi hướng",
+        dayLabel: `Cuối ngày ${formatVietnameseDate(ARRIVAL_DATE)}`,
       },
       {
-        id: "timeline-day-01",
+        id: "timeline-chapter-04",
         order: 4,
-        name: "DAY 01 bắt đầu",
-        dayLabel: formatVietnameseDate(FIRST_TRIP_DAY),
-      },
-      {
-        id: "timeline-day-02",
-        order: 5,
-        name: "DAY 02",
-        dayLabel: formatVietnameseDate(SECOND_TRIP_DAY),
-      },
-      {
-        id: "timeline-day-03-return",
-        order: 6,
-        name: "DAY 03 và lên xe trở về",
-        dayLabel: formatVietnameseDate(RETURN_DATE),
+        name: "Chuyến xe trở về sớm",
+        dayLabel: `${RETURN_PERIOD} · ${formatVietnameseDate(RETURN_DATE)}`,
       },
     ],
   },
   gallerySection: {
     eyebrow: "ALBUM KÝ ỨC",
-    title: `${TOTAL_PHOTOS} lần chúng mình muốn giữ thời gian ở lại`,
+    title: "Những khoảnh khắc vẫn đáng nhớ",
     description:
-      "Một vài khung hình được chọn từ đêm khởi hành và ba ngày tại Đà Lạt: có ảnh rõ nét, ảnh rung tay và cả những khoảnh khắc không ai kịp nhìn vào máy.",
+      "Những khung hình thật từ đêm khởi hành và ngày vui nhất: có ảnh nhóm, ảnh ăn uống và cả những khoảnh khắc tự nhiên không ai kịp nhìn vào máy.",
   },
   galleryCategories,
   gallery,
   membersSection: {
     eyebrow: "MƯỜI MỘT MẢNH GHÉP",
-    title: `${TOTAL_PEOPLE} người — ${TOTAL_CALENDAR_DAYS} ngày — Một hành trình`,
+    title: `${TOTAL_PEOPLE} người — ${PLANNED_CALENDAR_DAYS} ngày — Một hành trình`,
     description:
       "Mỗi người một tính cách, một vai trò, nhưng cùng nhau tạo nên những kỷ niệm không thể thay thế.",
   },
@@ -545,51 +692,54 @@ export const tripData = {
   ],
   statisticsSection: {
     eyebrow: "NHỮNG CON SỐ ĐÁNG NHỚ",
-    title: "Có những điều chỉ cần đếm lại là đã thấy vui",
+    title: "Một chuyến đi ngắn, nhiều điều còn ở lại",
     description:
-      "Một đêm khởi hành, ba ngày tại Đà Lạt và những dấu mốc giúp cả nhóm nhớ lại hành trình.",
+      "Không cần những con số được đặt ra cho đủ đầy; chỉ giữ lại các dấu mốc thật và những điều cả nhóm vẫn nhớ.",
   },
   statistics: [
-    {
-      id: "stat-calendar-days",
-      value: String(TOTAL_CALENDAR_DAYS).padStart(2, "0"),
-      label: "ngày hành trình",
-    },
-    {
-      id: "stat-night-bus",
-      value: String(TOTAL_CALENDAR_DAYS - TOTAL_TRIP_DAYS).padStart(2, "0"),
-      label: "chuyến xe đêm",
-    },
-    {
-      id: "stat-trip-days",
-      value: String(TOTAL_TRIP_DAYS).padStart(2, "0"),
-      label: "ngày tại Đà Lạt",
-    },
     { id: "stat-people", value: String(TOTAL_PEOPLE), label: "thành viên" },
     { id: "stat-departure-time", value: DEPARTURE_TIME, label: "giờ khởi hành" },
     {
-      id: "stat-first-morning",
-      value: formatVietnameseShortDate(FIRST_TRIP_DAY),
-      label: "buổi sáng đầu tiên",
+      id: "stat-night-bus",
+      value: "01",
+      label: "chuyến xe đêm",
+    },
+    {
+      id: "stat-joyful-day",
+      value: "01",
+      label: "ngày rực rỡ",
+    },
+    {
+      id: "stat-ended-early",
+      value: "02",
+      label: "ngày kết thúc sớm hơn dự kiến",
     },
     {
       id: "stat-return-date",
       value: formatVietnameseShortDate(RETURN_DATE),
       label: "ngày trở về",
     },
-    { id: "stat-locations", value: String(TOTAL_LOCATIONS), label: "địa điểm" },
-    { id: "stat-photos", value: String(TOTAL_PHOTOS), label: "bức ảnh" },
+    {
+      id: "stat-unvisited-places",
+      value: "Nhiều",
+      label: "địa điểm còn chưa kịp đến",
+    },
+    {
+      id: "stat-memorable-moments",
+      value: String(TOTAL_PHOTOS),
+      label: "ảnh từ kho gốc",
+    },
   ],
   video: {
     eyebrow: "THƯỚC PHIM KỶ NIỆM",
     title: "Một phút để trở lại hành trình ấy",
     description:
-      "Những đoạn phim ngắn từ chuyến xe đêm đến ba ngày ở phố núi, cùng tiếng cười và những khoảnh khắc máy quay vô tình giữ lại.",
+      "Những đoạn phim ngắn từ chuyến xe đêm đến ngày vui nhất, cùng tiếng cười và những khoảnh khắc máy quay vô tình giữ lại.",
     poster: {
       id: "video-poster",
       src: "/images/video/video-poster.svg",
       alt: "Ảnh bìa video với rừng thông và nhóm bạn ở Đà Lạt",
-      caption: "Một đêm và ba ngày được kể lại trong một thước phim ngắn.",
+      caption: "Một chuyến đi ngắn được kể lại trong một thước phim kỷ niệm.",
       location: "Đà Lạt",
       categories: ["group"],
       width: 1600,
@@ -601,34 +751,36 @@ export const tripData = {
   },
   letter: {
     eyebrow: "MỘT TRANG NHẬT KÝ",
-    title: "Gửi Đà Lạt của những ngày ấy",
+    title: "Gửi chuyến đi đã không thể đi đến cuối",
     paragraphs: [
-      `Chuyến đi bắt đầu vào lúc ${DEPARTURE_TIME} ngày ${formatVietnameseDate(DEPARTURE_DATE)}, khi ${TOTAL_PEOPLE} đứa cùng mang hành lý bước lên chuyến xe đi Đà Lạt.`,
-      `Sau một đêm di chuyển, chúng mình đến nơi vào sáng sớm ngày ${formatVietnameseShortDate(ARRIVAL_DATE)}. Cái lạnh đầu ngày và cảm giác vừa đặt chân đến một thành phố mới đã trở thành khoảnh khắc mở đầu cho ba ngày thật đáng nhớ.`,
-      `Đến ngày ${formatVietnameseShortDate(RETURN_DATE)}, chuyến đi dần đi đến cuối. Nhưng những tiếng cười, những bức ảnh và những câu chuyện của ${TOTAL_PEOPLE} chúng mình vẫn sẽ được giữ lại ở đây.`,
+      "Chúng mình đã bắt đầu chuyến đi với rất nhiều háo hức. Chuyến xe đêm, buổi sáng lạnh đầu tiên tại Đà Lạt, những bữa ăn, những tiếng cười và buổi tối ngồi lại cùng nhau đều đã từng rất vui.",
+      "Nhưng không phải chuyến đi nào cũng kết thúc theo đúng kế hoạch.",
+      `Sáng ngày ${formatVietnameseShortDate(RETURN_DATE)}, chúng mình rời Đà Lạt sớm hơn dự định. Vẫn còn những nơi chưa đi, những bức ảnh chưa chụp và những câu chuyện chưa kịp kể.`,
+      `Có lẽ điều đáng nhớ nhất không phải là chuyến đi đã kéo dài bao lâu, mà là trong khoảng thời gian ngắn ngủi ấy, ${TOTAL_PEOPLE} chúng mình đã thật sự có mặt bên nhau.`,
+      "Sau này khi nhìn lại, hy vọng chúng mình sẽ nhớ rằng chuyến đi ấy từng rất vui, dù đoạn kết có một chút buồn.",
     ],
-    signature: `Đà Lạt · Đêm ${formatVietnameseShortDate(DEPARTURE_DATE)} — Ngày ${formatVietnameseDate(RETURN_DATE)}`,
+    signature: `Đà Lạt · ${formatVietnameseDateRange(DEPARTURE_DATE, RETURN_DATE)}`,
   },
   closing: {
     eyebrow: "VÀ CÂU CHUYỆN VẪN CÒN",
-    title: "Chuyến đi kết thúc. Kỷ niệm thì không.",
+    title: "Chuyến đi dừng lại sớm. Kỷ niệm thì không.",
     description:
-      `Từ chuyến xe lúc ${DEPARTURE_TIME} ngày ${formatVietnameseShortDate(DEPARTURE_DATE)}, buổi sáng đầu tiên tại Đà Lạt ngày ${formatVietnameseShortDate(FIRST_TRIP_DAY)} đến ngày trở về ${formatVietnameseDate(RETURN_DATE)} — tất cả đã trở thành một phần thanh xuân của ${TOTAL_PEOPLE} chúng mình.`,
+      "Chúng mình đã rời Đà Lạt trước dự định, nhưng những tiếng cười của ngày hôm đó vẫn còn ở lại.",
     image: {
       id: "closing-group",
       src: "/images/closing/closing-group.svg",
       alt: "Nhóm bạn đứng nhìn thung lũng Đà Lạt lúc chiều muộn",
       caption: "Một lần ngoái lại trước khi trở về.",
       location: "Đà Lạt",
-      categories: ["day-03", "group"],
+      categories: ["return", "group"],
       width: 1920,
       height: 1080,
       objectPosition: "center 45%",
     },
     actions: [
       { label: "Xem lại từ đầu", href: "#top" },
+      { label: "Xem ngày vui nhất", href: "#chapter-02" },
       { label: "Mở album ảnh", href: "#gallery" },
-      { label: "Xem video kỷ niệm", href: "#video" },
     ],
   },
   footer: {

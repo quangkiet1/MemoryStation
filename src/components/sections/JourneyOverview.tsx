@@ -1,7 +1,6 @@
 import type {
   SectionIntro,
-  TripDay,
-  TripDeparture,
+  TripChapter,
   TripImage,
 } from "@/types/trip";
 import { formatVietnameseDate } from "@/utils/date";
@@ -13,14 +12,14 @@ import SectionHeading from "../ui/SectionHeading";
 
 type JourneyOverviewProps = {
   intro: SectionIntro;
-  departure: TripDeparture;
-  days: TripDay[];
+  chapters: TripChapter[];
 };
 
 type OverviewItem = {
   id: string;
   label: string;
   dateTime: string;
+  dateLabel: string;
   title: string;
   description: string;
   actionLabel: string;
@@ -29,30 +28,22 @@ type OverviewItem = {
 
 export default function JourneyOverview({
   intro,
-  departure,
-  days,
+  chapters,
 }: JourneyOverviewProps) {
-  const overnightLabel = departure.schedule[2]?.time?.toLocaleLowerCase("vi-VN");
-  const items: OverviewItem[] = [
-    {
-      id: departure.id,
-      label: departure.label,
-      dateTime: departure.date,
-      title: `${departure.time} lên xe đi Đà Lạt`,
-      description: `Di chuyển ${overnightLabel ?? "trong đêm"}`,
-      actionLabel: "Xem đêm khởi hành",
-      image: departure.coverImage,
-    },
-    ...days.map((day) => ({
-      id: day.id,
-      label: `DAY ${String(day.dayNumber).padStart(2, "0")}`,
-      dateTime: day.dateTime,
-      title: day.shortTitle,
-      description: day.overviewDescription,
-      actionLabel: `Xem ngày ${String(day.dayNumber).padStart(2, "0")}`,
-      image: day.coverImage,
-    })),
-  ];
+  const items: OverviewItem[] = [...chapters]
+    .sort((first, second) => first.order - second.order)
+    .map((chapter) => ({
+      id: chapter.id,
+      label: chapter.label,
+      dateTime: chapter.date,
+      dateLabel: [chapter.timeLabel, formatVietnameseDate(chapter.date)]
+        .filter(Boolean)
+        .join(" · "),
+      title: chapter.shortTitle,
+      description: chapter.overviewDescription,
+      actionLabel: `Xem chương ${String(chapter.order).padStart(2, "0")}`,
+      image: chapter.coverImage,
+    }));
 
   return (
     <section
@@ -83,7 +74,7 @@ export default function JourneyOverview({
                 <div className="journey-card__content">
                   <p className="journey-card__day">{item.label}</p>
                   <time className="journey-card__date" dateTime={item.dateTime}>
-                    {formatVietnameseDate(item.dateTime)}
+                    {item.dateLabel}
                   </time>
                   <h3 className="journey-card__title">{item.title}</h3>
                   {item.description ? (
