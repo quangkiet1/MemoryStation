@@ -24,6 +24,18 @@
   --container-wide: 86rem;
   --container-narrow: 48rem;
   --header-height: 4.75rem;
+
+  /* Motion System Design Tokens */
+  --motion-duration-fast: 180ms;
+  --motion-duration-normal: 320ms;
+  --motion-duration-slow: 520ms;
+  --motion-duration-story: 700ms;
+
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --reveal-translate-y: 20px;
 }
 
 @theme inline {
@@ -253,6 +265,19 @@ video {
 
 .button-link:hover {
   transform: translateY(-2px);
+}
+
+.button-link:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.button-link__arrow {
+  display: inline-block;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.button-link:hover .button-link__arrow {
+  transform: translate(2px, -2px);
 }
 
 .button-link--primary {
@@ -909,6 +934,12 @@ video {
   inset: 0;
   position: fixed;
   z-index: 1000;
+  animation: lightboxFadeIn var(--motion-duration-normal) var(--motion-ease-out);
+}
+
+@keyframes lightboxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .lightbox__backdrop {
@@ -946,6 +977,13 @@ video {
   top: max(0.75rem, env(safe-area-inset-top));
   width: 2.75rem;
   z-index: 2;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
+              background-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.lightbox__close:hover {
+  transform: scale(1.05);
+  background: rgb(248 248 245 / 18%);
 }
 
 .lightbox__stage {
@@ -969,6 +1007,14 @@ video {
   height: 3rem;
   justify-content: center;
   width: 3rem;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
+              background-color var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.lightbox__previous:hover:not(:disabled),
+.lightbox__next:hover:not(:disabled) {
+  transform: scale(1.08);
+  background: rgb(248 248 245 / 18%);
 }
 
 .lightbox__previous:disabled,
@@ -993,6 +1039,18 @@ video {
   max-height: calc(100dvh - 12.5rem);
   object-fit: contain;
   width: auto;
+  animation: lightboxImageZoom var(--motion-duration-normal) var(--motion-ease-out);
+}
+
+@keyframes lightboxImageZoom {
+  from {
+    opacity: 0.3;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .lightbox__details {
@@ -2822,3 +2880,157 @@ video {
     border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
 }
+
+/* ==================================================
+   UNIFIED MOTION SYSTEM & ANIMATION UTILITIES
+   ================================================== */
+
+/* Scroll Progress Indicator Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--earth-600), var(--sun-500));
+  transform-origin: 0% 50%;
+  transform: scaleX(0);
+  z-index: 1100;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Reveal System */
+.reveal {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--motion-duration-story) var(--motion-ease-soft),
+              transform var(--motion-duration-story) var(--motion-ease-standard);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-reveal="waiting"] {
+  opacity: 0;
+  transform: translateY(var(--reveal-translate-y));
+}
+
+.reveal[data-reveal="visible"],
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Reveal Variations */
+.reveal--fade[data-reveal="waiting"] {
+  transform: none;
+}
+
+.reveal--scale-subtle[data-reveal="waiting"] {
+  transform: scale(0.985);
+}
+
+.reveal--scale-subtle[data-reveal="visible"],
+.reveal--scale-subtle.is-visible {
+  transform: scale(1);
+}
+
+/* Reveal Group Stagger */
+.reveal-group > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--motion-duration-slow) var(--motion-ease-soft),
+              transform var(--motion-duration-slow) var(--motion-ease-standard);
+}
+
+.reveal-group[data-reveal="waiting"] > * {
+  opacity: 0;
+  transform: translateY(var(--reveal-translate-y));
+}
+
+.reveal-group[data-reveal="visible"] > *,
+.reveal-group.is-visible > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-group[data-reveal="visible"] > *:nth-child(1) { transition-delay: calc(var(--reveal-delay, 0ms) + 0ms); }
+.reveal-group[data-reveal="visible"] > *:nth-child(2) { transition-delay: calc(var(--reveal-delay, 0ms) + 60ms); }
+.reveal-group[data-reveal="visible"] > *:nth-child(3) { transition-delay: calc(var(--reveal-delay, 0ms) + 120ms); }
+.reveal-group[data-reveal="visible"] > *:nth-child(4) { transition-delay: calc(var(--reveal-delay, 0ms) + 180ms); }
+.reveal-group[data-reveal="visible"] > *:nth-child(5) { transition-delay: calc(var(--reveal-delay, 0ms) + 240ms); }
+.reveal-group[data-reveal="visible"] > *:nth-child(6) { transition-delay: calc(var(--reveal-delay, 0ms) + 300ms); }
+
+/* Hero Breathing Scroll Prompt */
+@keyframes heroPulseScroll {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+.hero-scroll-prompt {
+  animation: heroPulseScroll 2.4s var(--motion-ease-soft) infinite;
+}
+
+/* Chapter Mood Accent Utilities */
+.chapter-redirection-bg {
+  transition: background-color var(--motion-duration-story) var(--motion-ease-soft);
+}
+
+/* Desktop Pointer Micro-Interactions */
+@media (hover: hover) and (pointer: fine) {
+  .member-card,
+  .gallery-card-hover {
+    transition: transform var(--motion-duration-fast) var(--motion-ease-out),
+                box-shadow var(--motion-duration-fast) var(--motion-ease-out);
+  }
+
+  .member-card:hover,
+  .gallery-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Responsive Motion Scaling */
+@media (max-width: 768px) {
+  :root {
+    --reveal-translate-y: 12px;
+    --motion-duration-slow: 380ms;
+    --motion-duration-story: 480ms;
+  }
+
+  .hero-scroll-prompt {
+    animation-duration: 3s;
+  }
+}
+
+/* Prefers Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal,
+  .reveal[data-reveal="waiting"],
+  .reveal-group > *,
+  .reveal-group[data-reveal="waiting"] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hero-scroll-prompt {
+    animation: none !important;
+  }
+}
+

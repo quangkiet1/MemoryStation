@@ -3,6 +3,8 @@ import { formatVietnameseDate } from "@/utils/date";
 
 import Container from "../layout/Container";
 import ImageCard from "../ui/ImageCard";
+import { Reveal } from "../ui/Reveal";
+import { RevealGroup } from "../ui/RevealGroup";
 
 type DepartureSectionProps = {
   chapter: TripChapter;
@@ -26,36 +28,40 @@ export default function DepartureSection({
       aria-labelledby={titleId}
     >
       <Container>
-        <header className="departure-section__header">
-          <div>
-            <p className="departure-section__label">{chapter.label}</p>
-            <p className="departure-section__chapter-title">
-              {chapter.shortTitle}
-            </p>
-          </div>
-          <time
-            className="departure-section__date"
-            dateTime={chapter.date}
-          >
-            {[chapter.timeLabel, formatVietnameseDate(chapter.date)]
-              .filter(Boolean)
-              .join(" · ")}
-          </time>
-        </header>
+        <Reveal variant="slide-up">
+          <header className="departure-section__header">
+            <div>
+              <p className="departure-section__label">{chapter.label}</p>
+              <p className="departure-section__chapter-title">
+                {chapter.shortTitle}
+              </p>
+            </div>
+            <time
+              className="departure-section__date"
+              dateTime={chapter.date}
+            >
+              {[chapter.timeLabel, formatVietnameseDate(chapter.date)]
+                .filter(Boolean)
+                .join(" · ")}
+            </time>
+          </header>
+        </Reveal>
 
         <div className="departure-section__story">
-          <ImageCard
-            className="departure-section__cover"
-            src={chapter.coverImage.src}
-            alt={chapter.coverImage.alt}
-            caption={chapter.coverImage.caption}
-            location={chapter.coverImage.location}
-            objectPosition={chapter.coverImage.objectPosition}
-            aspect="landscape"
-            sizes="(max-width: 900px) 100vw, 52vw"
-          />
+          <Reveal variant="scale-subtle" delay={100}>
+            <ImageCard
+              className="departure-section__cover"
+              src={chapter.coverImage.src}
+              alt={chapter.coverImage.alt}
+              caption={chapter.coverImage.caption}
+              location={chapter.coverImage.location}
+              objectPosition={chapter.coverImage.objectPosition}
+              aspect="landscape"
+              sizes="(max-width: 900px) 100vw, 52vw"
+            />
+          </Reveal>
 
-          <div className="departure-section__copy">
+          <Reveal className="departure-section__copy" delay={150}>
             <h2 className="departure-section__title" id={titleId}>
               {chapter.title}
             </h2>
@@ -64,12 +70,12 @@ export default function DepartureSection({
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
 
-        <div className="departure-section__timeline-card">
+        <Reveal className="departure-section__timeline-card" delay={200}>
           <h3>Dòng thời gian chương mở đầu</h3>
-          <ol className="timeline-list departure-section__timeline">
+          <RevealGroup as="ol" className="timeline-list departure-section__timeline">
             {schedule.map((item) => {
               const hasPreciseTime = Boolean(
                 item.time && CLOCK_TIME_PATTERN.test(item.time),
@@ -95,8 +101,8 @@ export default function DepartureSection({
                 </li>
               );
             })}
-          </ol>
-        </div>
+          </RevealGroup>
+        </Reveal>
       </Container>
     </section>
   );

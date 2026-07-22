@@ -2,6 +2,7 @@ import type { TripData } from "@/types/trip";
 
 import Container from "../layout/Container";
 import ButtonLink from "../ui/ButtonLink";
+import { RevealGroup } from "../ui/RevealGroup";
 import { SafeImage } from "../ui/SafeImage";
 
 type HeroSectionProps = {
@@ -29,7 +30,7 @@ export default function HeroSection({ trip }: HeroSectionProps) {
       <div className="hero-section__overlay" aria-hidden="true" />
 
       <Container className="hero-section__container" size="wide">
-        <div className="hero-section__content">
+        <RevealGroup className="hero-section__content" delay={100}>
           <p className="hero-section__eyebrow">{hero.eyebrow}</p>
           <h1 className="hero-section__title" id="hero-title" tabIndex={-1}>
             {hero.title}
@@ -54,11 +55,13 @@ export default function HeroSection({ trip }: HeroSectionProps) {
               {hero.secondaryAction.label}
             </ButtonLink>
           </div>
-        </div>
+        </RevealGroup>
 
-        <a className="hero-section__scroll-cue" href="#introduction">
+        <a className="hero-section__scroll-cue" href="#journey">
           <span>Cuộn để khám phá</span>
-          <span aria-hidden="true">↓</span>
+          <span className="hero-scroll-prompt" aria-hidden="true">
+            ↓
+          </span>
         </a>
       </Container>
     </section>

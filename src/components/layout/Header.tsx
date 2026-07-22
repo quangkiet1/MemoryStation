@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import type { NavigationItem } from "@/types/trip";
 
 type HeaderProps = {
@@ -221,6 +222,7 @@ export function Header({
       data-menu-open={isMenuOpen}
       data-scrolled={isScrolled}
     >
+      <ScrollProgress />
       <div className="site-header__inner">
         <a
           className="site-header__brand"

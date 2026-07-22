@@ -2,6 +2,7 @@ import type { SectionIntro, TripMember } from "@/types/trip";
 
 import Container from "../layout/Container";
 import ImageCard from "../ui/ImageCard";
+import { RevealGroup } from "../ui/RevealGroup";
 import SectionHeading from "../ui/SectionHeading";
 
 type MembersSectionProps = {
@@ -25,7 +26,7 @@ export default function MembersSection({ intro, members }: MembersSectionProps) 
         />
 
         {members.length > 0 ? (
-          <div className="members-section__grid">
+          <RevealGroup className="members-section__grid" delay={120}>
             {members.map((member, index) => (
               <article className="member-card" key={member.id}>
                 <span className="member-card__index" aria-hidden="true">
@@ -57,7 +58,7 @@ export default function MembersSection({ intro, members }: MembersSectionProps) 
                 </div>
               </article>
             ))}
-          </div>
+          </RevealGroup>
         ) : (
           <div className="empty-state members-section__empty">
             <p>Danh sách những người bạn đồng hành đang được bổ sung.</p>

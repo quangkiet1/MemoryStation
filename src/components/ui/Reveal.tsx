@@ -6,14 +6,16 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type HTMLAttributes,
   type ReactNode,
 } from "react";
 
-type RevealProps = {
+type RevealProps = HTMLAttributes<HTMLElement> & {
   children: ReactNode;
   className?: string;
   delay?: number;
-  as?: "div" | "section";
+  as?: "div" | "section" | "article" | "li" | "header" | "footer" | "p";
+  variant?: "slide-up" | "fade" | "scale-subtle";
 };
 
 export function Reveal({
@@ -21,6 +23,9 @@ export function Reveal({
   className,
   delay = 0,
   as: Component = "div",
+  variant = "slide-up",
+  style,
+  ...props
 }: RevealProps) {
   const elementRef = useRef<HTMLElement | null>(null);
   const [revealState, setRevealState] = useState<
@@ -55,8 +60,6 @@ export function Reveal({
           setRevealState("visible");
           observer.disconnect();
         } else {
-          // Only hide after IntersectionObserver has confirmed it is working.
-          // Server-rendered content therefore stays visible if JavaScript fails.
           setRevealState("waiting");
         }
       },
@@ -72,17 +75,21 @@ export function Reveal({
 
   const revealStyle = {
     "--reveal-delay": `${Math.max(0, delay)}ms`,
+    ...style,
   } as CSSProperties;
+
+  const variantClass = variant !== "slide-up" ? ` reveal--${variant}` : "";
 
   return (
     <Component
       ref={setElementRef}
-      className={`reveal${revealState === "visible" ? " is-visible" : ""}${
-        className ? ` ${className}` : ""
-      }`}
+      className={`reveal${variantClass}${
+        revealState === "visible" ? " is-visible" : ""
+      }${className ? ` ${className}` : ""}`}
       data-reveal={revealState}
       data-visible={revealState === "visible"}
       style={revealStyle}
+      {...props}
     >
       {children}
     </Component>

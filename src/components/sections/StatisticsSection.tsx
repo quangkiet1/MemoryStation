@@ -1,6 +1,7 @@
 import type { SectionIntro, TripStatistic } from "@/types/trip";
 
 import Container from "../layout/Container";
+import { RevealGroup } from "../ui/RevealGroup";
 import SectionHeading from "../ui/SectionHeading";
 
 type StatisticsSectionProps = {
@@ -29,7 +30,7 @@ export default function StatisticsSection({
         />
 
         {statistics.length > 0 ? (
-          <ul className="statistics-section__grid">
+          <RevealGroup as="ul" className="statistics-section__grid" delay={100}>
             {statistics.map((statistic) => (
               <li className="statistic-card" key={statistic.id}>
                 <strong className="statistic-card__value">{statistic.value}</strong>
@@ -39,7 +40,7 @@ export default function StatisticsSection({
                 ) : null}
               </li>
             ))}
-          </ul>
+          </RevealGroup>
         ) : (
           <div className="empty-state empty-state--dark statistics-section__empty">
             <p>Những con số đáng nhớ sẽ xuất hiện sau chuyến đi.</p>
