@@ -29,6 +29,14 @@
 /assets/dalat-trip-originals/
 /public/images/dalat-trip/**/*.tmp-*
 
+# cloudinary upload artifacts (được tạo lại bởi npm run photos:upload)
+/.photos-upload.lock
+/CLOUDINARY_UPLOAD_REPORT.md
+
+# manifest ảnh Cloudinary (được tạo lại sau mỗi lần upload)
+# Bỏ comment dòng dưới nếu muốn commit manifest vào Git để deploy
+# /public/data/trip-images.json
+
 # debug
 npm-debug.log*
 yarn-debug.log*

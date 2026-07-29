@@ -3,6 +3,8 @@
 import Image, { type ImageProps } from "next/image";
 import { useState } from "react";
 
+import { cloudinaryLoader, isCloudinaryUrl } from "@/utils/cloudinary";
+
 type SafeImageProps = Omit<ImageProps, "onError" | "src"> & {
   src?: string;
   fallbackSrc?: string;
@@ -27,9 +29,15 @@ export function SafeImage({
   const currentSource =
     failedSource === resolvedSource ? resolvedFallback : resolvedSource;
 
+  // Dùng Cloudinary loader khi src là Cloudinary URL để tự động
+  // tạo URL transformation phù hợp (f_auto, q_auto, c_limit, w_<size>).
+  const loader =
+    isCloudinaryUrl(currentSource) ? cloudinaryLoader : undefined;
+
   return (
     <Image
       {...props}
+      loader={loader}
       alt={alt}
       src={currentSource}
       onError={() => {

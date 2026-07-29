@@ -15,17 +15,20 @@ import MembersSection from "@/components/sections/MembersSection";
 import StatisticsSection from "@/components/sections/StatisticsSection";
 import VideoSection from "@/components/sections/VideoSection";
 import { Reveal } from "@/components/ui/Reveal";
+import {
+  resolveCloudinaryGallery,
+} from "@/data/trip-gallery-cloudinary";
 import { tripData } from "@/data/trip";
-import type { GalleryCategoryCounts } from "@/types/trip";
+import type { GalleryCategoryCounts, TripImage } from "@/types/trip";
 
 const GALLERY_PAGE_SIZE = 24;
 
-function getGalleryCategoryCounts(): GalleryCategoryCounts {
+function getGalleryCategoryCounts(gallery: TripImage[]): GalleryCategoryCounts {
   const counts: GalleryCategoryCounts = {
-    all: tripData.gallery.length,
+    all: gallery.length,
   };
 
-  for (const image of tripData.gallery) {
+  for (const image of gallery) {
     for (const categoryId of new Set(image.categories)) {
       counts[categoryId] = (counts[categoryId] ?? 0) + 1;
     }
@@ -34,10 +37,10 @@ function getGalleryCategoryCounts(): GalleryCategoryCounts {
   return counts;
 }
 
-function getGalleryRevision() {
+function getGalleryRevision(gallery: TripImage[]) {
   const hash = createHash("sha256");
 
-  for (const image of tripData.gallery) {
+  for (const image of gallery) {
     hash.update(
       JSON.stringify([
         image.id,
@@ -55,11 +58,18 @@ function getGalleryRevision() {
   return hash.digest("hex").slice(0, 16);
 }
 
-export default function Home() {
+export default async function Home() {
   const [departureChapter, ...remainingChapters] = tripData.chapters;
-  const initialGalleryImages = tripData.gallery.slice(0, GALLERY_PAGE_SIZE);
-  const galleryCategoryCounts = getGalleryCategoryCounts();
-  const galleryRevision = getGalleryRevision();
+
+  // Đọc gallery từ Cloudinary manifest (public/data/trip-images.json).
+  // Nếu chưa chạy npm run photos:upload, trả về mảng rỗng — không crash.
+  const cloudinaryGallery = await resolveCloudinaryGallery(tripData.gallery);
+  const gallery =
+    cloudinaryGallery.length > 0 ? cloudinaryGallery : tripData.gallery;
+
+  const initialGalleryImages = gallery.slice(0, GALLERY_PAGE_SIZE);
+  const galleryCategoryCounts = getGalleryCategoryCounts(gallery);
+  const galleryRevision = getGalleryRevision(gallery);
 
   return (
     <>
@@ -101,7 +111,7 @@ export default function Home() {
           categoryCounts={galleryCategoryCounts}
           initialImages={initialGalleryImages}
           intro={tripData.gallerySection}
-          totalImages={tripData.totalPhotos}
+          totalImages={gallery.length}
         />
 
         <Reveal>

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "photos:sync": "node scripts/sync-trip-photos.mjs"
+    "photos:sync": "node scripts/sync-trip-photos.mjs",
+    "photos:upload": "node scripts/upload-trip-photos.mjs"
   },
   "dependencies": {
     "next": "16.2.10",
@@ -20,6 +21,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cloudinary": "^2.10.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "exifr": "7.1.3",

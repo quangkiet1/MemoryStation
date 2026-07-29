@@ -1,3 +1,16 @@
+/**
+ * src/app/api/trip-gallery/route.ts
+ *
+ * API route phục vụ gallery ảnh với pagination và lọc theo category.
+ * Đọc dữ liệu từ manifest Cloudinary (public/data/trip-images.json).
+ *
+ * Nếu manifest chưa tồn tại (chưa chạy npm run photos:upload),
+ * trả về gallery rỗng thay vì lỗi.
+ */
+
+import {
+  resolveCloudinaryGallery,
+} from "@/data/trip-gallery-cloudinary";
 import { tripData } from "@/data/trip";
 import type {
   GalleryCategoryId,
@@ -19,7 +32,7 @@ function readNonNegativeInteger(value: string | null, fallback: number) {
   return Number.parseInt(value, 10);
 }
 
-export function GET(request: Request) {
+export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const requestedCategory = searchParams.get("category") ?? "all";
 
@@ -37,10 +50,16 @@ export function GET(request: Request) {
     DEFAULT_LIMIT,
   );
   const limit = Math.min(Math.max(requestedLimit, 1), MAX_LIMIT);
+
+  // Đọc gallery từ manifest Cloudinary (async, có cache)
+  const cloudinaryImages = await resolveCloudinaryGallery(tripData.gallery);
+  const allImages =
+    cloudinaryImages.length > 0 ? cloudinaryImages : tripData.gallery;
+
   const matchingImages =
     category === "all"
-      ? tripData.gallery
-      : tripData.gallery.filter((image) =>
+      ? allImages
+      : allImages.filter((image) =>
           image.categories.includes(category as ImageCategoryId),
         );
   const images = matchingImages.slice(offset, offset + limit);
