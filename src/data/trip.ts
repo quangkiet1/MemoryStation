@@ -636,7 +636,7 @@ export const tripData = {
     {
       id: "member-04",
       name: "Thảo Linh",
-      role: "Bạn đồng hành",
+      role: "MLinh đáng yêu",
       quote: "Kỷ niệm riêng đang chờ được bổ sung.",
       avatar: "/images/placeholders/member-4.jpg",
     },
