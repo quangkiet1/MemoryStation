@@ -25,7 +25,7 @@ const RETURN_DATE = ACTUAL_END_DATE;
 const RETURN_PERIOD = "Sáng sớm";
 const PLANNED_CALENDAR_DAYS = 4;
 const ACTUAL_CALENDAR_DAYS = 3;
-const TOTAL_PEOPLE = 11;
+const TOTAL_PEOPLE = 10;
 const TOTAL_PHOTOS = generatedTripImageSummary.uniqueProcessedFiles;
 
 const LEGACY_SECOND_TRIP_DAY = "2026-07-08";
@@ -63,7 +63,7 @@ const introductionImages = [
     id: "intro-luggage",
     src: "/images/intro/_DSF1564.JPG",
     alt: "Những chiếc ba lô của nhóm đặt cạnh nhau",
-    caption: "Mười một chiếc ba lô và rất nhiều điều chưa biết đang chờ.",
+    caption: "Mười chiếc ba lô và rất nhiều điều chưa biết đang chờ.",
     location: "Homestay",
     categories: ["joyful-day", "group"],
     width: 900,
@@ -278,7 +278,7 @@ const chapters = [
     overviewDescription:
       "Ăn uống, vui chơi và nhậu cùng nhau · Ngày có nhiều tiếng cười nhất",
     title: "Ngày mà tất cả chúng mình đã cười thật nhiều",
-    description: `Sau những giấc ngủ chập chờn lướt qua màn đêm, mười một đứa mình chính thức mở mắt đón bình minh Đà Lạt vào rạng sáng ${formatVietnameseShortDate(ARRIVAL_DATE)}. Bước xuống xe, hơi lạnh đặc trưng của phố núi lùa qua từng nếp áo.\n\nGiữa những con đường vẫn đang chìm trong vẻ tĩnh mịch tinh khôi, mười một mảnh ghép vô thức kéo cao cổ áo, nép sát vào nhau hơn một chút. Bao nhiêu mệt mỏi bỗng chốc tan biến, chỉ còn lại những ánh mắt lấp lánh nụ cười. Ngày rong chơi đầu tiên của chúng mình đã bắt đầu bằng một sớm mai trong trẻo và ấm áp như thế.\n\nSau khi đến Đà Lạt vào sáng sớm, cả nhóm bắt đầu một ngày đầy năng lượng. Chúng mình cùng nhau đi chơi, ăn uống, chụp ảnh và tận hưởng không khí của thành phố.\n\nBuổi tối, cả nhóm ngồi lại cùng nhau, ăn uống, nhậu và kể đủ thứ chuyện. Có những khoảnh khắc lúc ấy chỉ thấy vui, nhưng sau này nhìn lại mới nhận ra đó chính là phần rực rỡ nhất của cả chuyến đi.`,
+    description: `Sau những giấc ngủ chập chờn lướt qua màn đêm, mười đứa mình chính thức mở mắt đón bình minh Đà Lạt vào rạng sáng ${formatVietnameseShortDate(ARRIVAL_DATE)}. Bước xuống xe, hơi lạnh đặc trưng của phố núi lùa qua từng nếp áo.\n\nGiữa những con đường vẫn đang chìm trong vẻ tĩnh mịch tinh khôi, mười mảnh ghép vô thức kéo cao cổ áo, nép sát vào nhau hơn một chút. Bao nhiêu mệt mỏi bỗng chốc tan biến, chỉ còn lại những ánh mắt lấp lánh nụ cười. Ngày rong chơi đầu tiên của chúng mình đã bắt đầu bằng một sớm mai trong trẻo và ấm áp như thế.\n\nSau khi đến Đà Lạt vào sáng sớm, cả nhóm bắt đầu một ngày đầy năng lượng. Chúng mình cùng nhau đi chơi, ăn uống, chụp ảnh và tận hưởng không khí của thành phố.\n\nBuổi tối, cả nhóm ngồi lại cùng nhau, ăn uống, nhậu và kể đủ thứ chuyện. Có những khoảnh khắc lúc ấy chỉ thấy vui, nhưng sau này nhìn lại mới nhận ra đó chính là phần rực rỡ nhất của cả chuyến đi.`,
     quote:
       "Ngày hôm đó, chúng mình đã vui như thể chuyến đi vẫn còn rất dài.",
     mood: "joyful",
@@ -491,7 +491,7 @@ const TRIP_DESCRIPTION =
 // Hai đoạn giới thiệu cũ được lưu để đối chiếu vì có chi tiết thời lượng không
 // còn đúng với hành trình thực tế. Nội dung này không được render.
 export const preservedLegacyIntroduction = [
-  `Đồng hồ điểm ${DEPARTURE_TIME} ngày ${formatVietnameseDate(DEPARTURE_DATE)}, chuyến xe mang theo thanh xuân của chúng mình lăn bánh. Từ những chiếc vali ních chặt đồ được chuẩn bị vội vã, đến khoảnh khắc 11 đứa cười nói rôm rả bước lên xe, giấc mơ Đà Lạt đã không còn là những dòng tin nhắn dang dở. Bốn ngày trôi qua tựa như một cái chớp mắt, nhưng lại đong đầy hơi ấm. Đủ để 11 người kề vai nhau đi qua những đoạn đèo mù sương, hít hà cái se lạnh của sớm mai, và rộn vang tiếng cười bên mâm cơm nghi ngút khói.`,
+  `Đồng hồ điểm ${DEPARTURE_TIME} ngày ${formatVietnameseDate(DEPARTURE_DATE)}, chuyến xe mang theo thanh xuân của chúng mình lăn bánh. Từ những chiếc vali ních chặt đồ được chuẩn bị vội vã, đến khoảnh khắc 10 đứa cười nói rôm rả bước lên xe, giấc mơ Đà Lạt đã không còn là những dòng tin nhắn dang dở. Bốn ngày trôi qua tựa như một cái chớp mắt, nhưng lại đong đầy hơi ấm. Đủ để 10 người kề vai nhau đi qua những đoạn đèo mù sương, hít hà cái se lạnh của sớm mai, và rộn vang tiếng cười bên mâm cơm nghi ngút khói.`,
   `Ngày ${formatVietnameseShortDate(PLANNED_END_DATE)}, tụi mình lên xe trở về. Hành trang mang theo giờ đây nặng trĩu những khung hình và vô vàn câu chuyện chưa kể hết. Để rồi mai này, dù thời gian có trôi đi bao lâu, chỉ cần lật giở lại những ký ức này, tim mình vẫn sẽ rung lên những nhịp đập rộn rã, và chúng ta vẫn sẽ cười tươi hệt như ngày hôm đó.`,
 ] as const;
 
@@ -606,7 +606,7 @@ export const tripData = {
   galleryCategories,
   gallery,
   membersSection: {
-    eyebrow: "MƯỜI MỘT MẢNH GHÉP",
+    eyebrow: "MƯỜI MẢNH GHÉP",
     title: `${TOTAL_PEOPLE} người — ${PLANNED_CALENDAR_DAYS} ngày — Một hành trình`,
     description:
       "Mỗi người một tính cách, một vai trò, nhưng cùng nhau tạo nên những kỷ niệm không thể thay thế.",
@@ -682,13 +682,6 @@ export const tripData = {
       quote: "Kỷ niệm riêng đang chờ được bổ sung.",
       avatar: "/images/placeholders/member-10.jpg",
     },
-    {
-      id: "member-11",
-      name: "Thành viên 11",
-      role: "Bạn đồng hành",
-      quote: "Kỷ niệm riêng đang chờ được bổ sung.",
-      avatar: "/images/placeholders/avatar.svg",
-    },
   ],
   statisticsSection: {
     eyebrow: "NHỮNG CON SỐ ĐÁNG NHỚ",
@@ -751,15 +744,14 @@ export const tripData = {
   },
   letter: {
     eyebrow: "MỘT TRANG NHẬT KÝ",
-    title: "Gửi chuyến đi đã không thể đi đến cuối",
+    title: "Gửi chuyến đi thanh xuân rực rỡ của 10 đứa mình",
     paragraphs: [
-      "Chúng mình đã bắt đầu chuyến đi với rất nhiều háo hức. Chuyến xe đêm, buổi sáng lạnh đầu tiên tại Đà Lạt, những bữa ăn, những tiếng cười và buổi tối ngồi lại cùng nhau đều đã từng rất vui.",
-      "Nhưng không phải chuyến đi nào cũng kết thúc theo đúng kế hoạch.",
-      `Sáng ngày ${formatVietnameseShortDate(RETURN_DATE)}, chúng mình rời Đà Lạt sớm hơn dự định. Vẫn còn những nơi chưa đi, những bức ảnh chưa chụp và những câu chuyện chưa kịp kể.`,
-      `Có lẽ điều đáng nhớ nhất không phải là chuyến đi đã kéo dài bao lâu, mà là trong khoảng thời gian ngắn ngủi ấy, ${TOTAL_PEOPLE} chúng mình đã thật sự có mặt bên nhau.`,
-      "Sau này khi nhìn lại, hy vọng chúng mình sẽ nhớ rằng chuyến đi ấy từng rất vui, dù đoạn kết có một chút buồn.",
+      "Chúng mình đã bắt đầu hành trình bằng tất cả sự háo hức. Chuyến xe đêm rộn rã, buổi sáng se lạnh đầu tiên chạm ngõ Đà Lạt, những bữa ăn ồn ào tiếng cười và cả buổi tối quây quần bên nhau... mọi thứ đều trọn vẹn và vui vẻ đến lạ.",
+      "Sáng ngày 08/07, chúng mình rời Đà Lạt sớm hơn dự định một chút. Hành trang mang về vẫn còn nợ lại vài điểm chưa kịp đi, vài bức ảnh chưa kịp bấm máy và những câu chuyện dở dang. Nhưng có lẽ, để lại một chút tiếc nuối như thế chính là cái cớ hoàn hảo nhất để tụi mình hẹn nhau quay trở lại vào một ngày không xa.",
+      "Điều tuyệt vời nhất suy cho cùng không phải là chuyến đi kéo dài bao lâu, mà là trong những ngày tháng ngắn ngủi ấy, **10 đứa mình** đã thực sự trọn vẹn kề vai bên nhau.",
+      "Sau này khi nhìn lại, chắc chắn chúng ta sẽ chỉ nhớ rằng: Mùa hè năm ấy, tụi mình đã có một chuyến đi vô cùng đáng giá!",
     ],
-    signature: `Đà Lạt · ${formatVietnameseDateRange(DEPARTURE_DATE, RETURN_DATE)}`,
+    signature: "Đà Lạt · 06/07/2026 — 08/07/2026",
   },
   closing: {
     eyebrow: "VÀ CÂU CHUYỆN VẪN CÒN",

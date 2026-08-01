@@ -2381,6 +2381,10 @@ video {
   margin-top: 1.5rem;
 }
 
+.letter-section .section-heading__title {
+  font-style: italic;
+}
+
 .letter-section__signature {
   color: var(--earth-600);
   font-family: var(--font-serif);
