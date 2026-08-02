@@ -548,12 +548,12 @@ export const tripData = {
   },
   introduction: {
     eyebrow: "CHƯƠNG MỞ ĐẦU",
-    title: "Một hành trình không kết thúc như dự định",
+    title: "Một hành trình không trọn vẹn nhưng để lại cho mọi người nhiều kỷ niệm",
     body: [
-      `Ban đầu, chúng mình đã nghĩ đây sẽ là một chuyến đi kéo dài đến ngày ${formatVietnameseDate(PLANNED_END_DATE)}.`,
-      `Cả nhóm lên xe lúc ${DEPARTURE_TIME} ngày ${formatVietnameseShortDate(DEPARTURE_DATE)} và đến Đà Lạt vào sáng sớm hôm sau. Ngày ${formatVietnameseShortDate(ARRIVAL_DATE)} đã diễn ra với rất nhiều tiếng cười, những bữa ăn, những lần cùng nhau đi chơi và một buổi tối ngồi lại thật vui.`,
-      `Nhưng chuyến đi không kết thúc theo cách mà tất cả đã dự tính. Một tin buồn vào cuối ngày khiến cả nhóm phải thu xếp hành lý và trở về Sài Gòn vào sáng ${formatVietnameseShortDate(RETURN_DATE)}.`,
-      "Vì vậy, trang web này không chỉ lưu lại những nơi đã đi qua. Đây còn là nơi giữ lại một chuyến đi vừa vui, vừa buồn và còn rất nhiều điều chưa kịp hoàn thành.",
+      "Ban đầu, 10 mảnh ghép đã 'set kèo' sẽ càn quét Đà Lạt đến hết ngày 09/07/2026. Chuyến xe đêm 23:45 ngày 06/07 chở theo mười chiếc vali chứa đầy sự háo hức đã lăn bánh suôn sẻ. Ngày đầu tiên trôi qua hệt như một giấc mơ: không khí se lạnh, những bữa ăn ồn ào như vỡ chợ, và một buổi tối quây quần bên nhau cười đến nội thương.",
+      "Nhưng chuyến đi này lại quyết định chơi hệ 'bất ngờ chưa bà già'. Một tin không vui ập đến vào cuối ngày khiến cả đám phải hối hả cuốn gói, chào tạm biệt Đà Lạt vội vàng vào ngay sáng 08/07. Dù hụt hẫng, dù đồ đẹp mang theo chưa kịp mặc hết, nhưng đó lại là lúc tụi mình thấy rõ nhất sự quan tâm và gắn kết dành cho nhau.",
+      "Trang web này được code ra để lưu giữ một hành trình tuy bị 'cắt sóng' giữa chừng nhưng lại cực kỳ đậm sâu. Nơi đây giữ lại nụ cười rạng rỡ của ngày mùng 7, những cái ôm an ủi vội vã của sáng mùng 8, và cất giùm chúng mình những tọa độ chưa kịp đến.",
+      "Hẹn Đà Lạt một ngày không xa, 10 đứa mình sẽ quay lại để viết nốt đoạn kết còn đang bỏ ngỏ!",
     ],
     dateLabel: `Khởi hành ${formatVietnameseShortDate(DEPARTURE_DATE)} · Đến Đà Lạt ${formatVietnameseShortDate(ARRIVAL_DATE)} · Trở về sớm ${formatVietnameseDate(RETURN_DATE)}`,
     images: introductionImages,
