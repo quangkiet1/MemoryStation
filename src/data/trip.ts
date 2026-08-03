@@ -730,7 +730,7 @@ export const tripData = {
       "Những đoạn phim ngắn từ chuyến xe đêm đến ngày vui nhất, cùng tiếng cười và những khoảnh khắc máy quay vô tình giữ lại.",
     poster: {
       id: "video-poster",
-      src: "/images/video/video-poster.svg",
+      src: "/videos/0802.mp4",
       alt: "Ảnh bìa video với rừng thông và nhóm bạn ở Đà Lạt",
       caption: "Một chuyến đi ngắn được kể lại trong một thước phim kỷ niệm.",
       location: "Đà Lạt",
@@ -760,13 +760,13 @@ export const tripData = {
       "Chúng mình đã rời Đà Lạt trước dự định, nhưng những tiếng cười của ngày hôm đó vẫn còn ở lại.",
     image: {
       id: "closing-group",
-      src: "/images/closing/closing-group.svg",
+      src: "/images/closing/closing_DatLat.jpg",
       alt: "Nhóm bạn đứng nhìn thung lũng Đà Lạt lúc chiều muộn",
       caption: "Một lần ngoái lại trước khi trở về.",
       location: "Đà Lạt",
       categories: ["return", "group"],
       width: 1920,
-      height: 1080,
+      height: 1100,
       objectPosition: "center 45%",
     },
     actions: [
