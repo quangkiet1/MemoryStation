@@ -728,9 +728,10 @@ export const tripData = {
     title: "Một phút để trở lại hành trình ấy",
     description:
       "Những đoạn phim ngắn từ chuyến xe đêm đến ngày vui nhất, cùng tiếng cười và những khoảnh khắc máy quay vô tình giữ lại.",
+    src: "/images/video/0802.mp4",
     poster: {
       id: "video-poster",
-      src: "/videos/0802.mp4",
+      src: "/images/video/video-poster.svg",
       alt: "Ảnh bìa video với rừng thông và nhóm bạn ở Đà Lạt",
       caption: "Một chuyến đi ngắn được kể lại trong một thước phim kỷ niệm.",
       location: "Đà Lạt",
